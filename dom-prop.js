@@ -148,7 +148,7 @@ define(["exports", "./_base/kernel", "./sniff", "./_base/lang", "./dom", "./dom-
 				// TrustedHTML are assigned as they are, other values go through the policy (null as "",
 				// the way innerHTML treats it)
 				var trustedTypesPolicy = has("config-trustedTypesPolicy");
-				if(trustedTypesPolicy && (value === null || typeof value != "object")){
+				if(trustedTypesPolicy && (value === null || typeof value !== "object")){
 					value = trustedTypesPolicy.createHTML(value === null ? "" : value);
 				}
 				node[propName] = value;

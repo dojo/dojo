@@ -130,8 +130,8 @@ return {
 	//		such as the table wrappers of toDom(), empty strings and the iframe of dojo/request/iframe,
 	//		so a sanitizing createHTML() can break Dojo. Unless the page also has a default policy with
 	//		createScript(), it needs has("csp-restrictions"), as dojo.js fails to load otherwise, and
-	//		features that evaluate strings as code do not work: dojo.eval, dojo.fromJson (and so
-	//		handleAs "json" in dojo.xhr), handleAs "javascript", functions written as code in parser
+	//		features that evaluate strings as code do not work: dojo.eval, expressions in dojo.fromJson
+	//		(it accepts JSON5 only), handleAs "javascript", functions written as code in parser
 	//		attributes and dojo/method scripts, and the synchronous loader.
 	trustedTypesPolicy: undefined,
 

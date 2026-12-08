@@ -7,9 +7,25 @@ define([
 	'../../_base/array',
 	'dojo/_base/array',
 	'dojo/has',
-	// dojo/_base/json loads dojo/json5 only when the flag is set at load time
-	'../../json5'
-], function (require, registerSuite, assert, JsonService, JsonpService, array1, array2, has) {
+	'dojo/Deferred'
+], function (require, registerSuite, assert, JsonService, JsonpService, array1, array2, has, Deferred) {
+	var jsonMid = require.toAbsMid('../../_base/json');
+	var hasCspRestrictions = has('csp-restrictions');
+
+	/**
+	 * Reloads dojo/_base/json with csp-restrictions set to the given value, since the module
+	 * gets dojo/json5 only if the flag is set when it loads
+	 */
+	function reloadJson(cspRestrictions) {
+		var dfd = new Deferred();
+		has.add('csp-restrictions', cspRestrictions, false, true);
+		require.undef(jsonMid);
+		require([jsonMid], function () {
+			dfd.resolve();
+		});
+		return dfd.promise;
+	}
+
 	assert.notStrictEqual(array1, array2);
 	registerSuite({
 		name: 'dojo/rpc',
@@ -55,16 +71,19 @@ define([
 				assert.strictEqual(svc.smd.objectName, 'testClass');
 			},
 
-			'SMD string with csp-restrictions': function () {
-				var hasCspRestrictions = has('csp-restrictions');
-				has.add('csp-restrictions', true, false, true);
-				try {
+			'csp-restrictions': {
+				setup: function () {
+					return reloadJson(true);
+				},
+
+				teardown: function () {
+					return reloadJson(hasCspRestrictions);
+				},
+
+				'SMD string': function () {
 					assert.throws(function () {
 						new JsonService({ smdStr: '{objectName: "test" + "Class"}' });
 					}, SyntaxError);
-				}
-				finally {
-					has.add('csp-restrictions', hasCspRestrictions, false, true);
 				}
 			}
 		},

@@ -1,13 +1,28 @@
 define([
+	'require',
 	'intern!object',
 	'intern/chai!assert',
 	'dojo/has',
-	'../../../_base/json',
-	// dojo/_base/json loads dojo/json5 only when the flag is set at load time
-	'../../../json5'
-], function (registerSuite, assert, has, json) {
+	'dojo/Deferred',
+	'../../../_base/json'
+], function (require, registerSuite, assert, has, Deferred, json) {
+	var jsonMid = require.toAbsMid('../../../_base/json');
 	var hasCspRestrictions = has('csp-restrictions');
 	var globalEval;
+
+	/**
+	 * Reloads dojo/_base/json with csp-restrictions set to the given value, since the module
+	 * gets dojo/json5 only if the flag is set when it loads
+	 */
+	function reloadJson(cspRestrictions) {
+		var dfd = new Deferred();
+		has.add('csp-restrictions', cspRestrictions, false, true);
+		require.undef(jsonMid);
+		require([jsonMid], function () {
+			dfd.resolve();
+		});
+		return dfd.promise;
+	}
 
 	registerSuite({
 		name: 'dojo/_base/json',
@@ -82,17 +97,18 @@ define([
 
 		'csp-restrictions': {
 			setup: function () {
-				has.add('csp-restrictions', true, false, true);
-				// what a Content Security Policy without 'unsafe-eval' does
 				globalEval = json.global.eval;
-				json.global.eval = function () {
-					throw new EvalError('eval is not allowed');
-				};
+				return reloadJson(true).then(function () {
+					// what a Content Security Policy without 'unsafe-eval' does
+					json.global.eval = function () {
+						throw new EvalError('eval is not allowed');
+					};
+				});
 			},
 
 			teardown: function () {
 				json.global.eval = globalEval;
-				has.add('csp-restrictions', hasCspRestrictions, false, true);
+				return reloadJson(hasCspRestrictions);
 			},
 
 			'fromJson parses JSON5': function () {

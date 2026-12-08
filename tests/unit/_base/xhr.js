@@ -1,4 +1,5 @@
 define([
+	'require',
 	'intern!object',
 	'intern/chai!assert',
 	'../../../_base/kernel',
@@ -12,14 +13,28 @@ define([
 	'dojo/Deferred',
 	'dojo/promise/all',
 	'dojo/has',
-	// dojo/_base/json loads dojo/json5 only when the flag is set at load time
-	'../../../json5',
 	'dojo/domReady!'
-], function (registerSuite, assert, dojo, xhr, baseDeferred, topic,
+], function (require, registerSuite, assert, dojo, xhr, baseDeferred, topic,
 			 array, query, JSON, domConstruct, Deferred, all, has) {
 	var form, topicCount, remover;
+	var jsonMid = require.toAbsMid('../../../_base/json');
 	var hasCspRestrictions = has('csp-restrictions');
 	var globalEval;
+
+	/**
+	 * Reloads dojo/_base/json with csp-restrictions set to the given value, since the module
+	 * gets dojo/json5 only if the flag is set when it loads
+	 */
+	function reloadJson(cspRestrictions) {
+		var dfd = new Deferred();
+		has.add('csp-restrictions', cspRestrictions, false, true);
+		require.undef(jsonMid);
+		require([jsonMid], function () {
+			dfd.resolve();
+		});
+		return dfd.promise;
+	}
+
 	registerSuite({
 		name: 'dojo/_base/xhr',
 
@@ -60,17 +75,18 @@ define([
 
 		'csp-restrictions': {
 			setup: function () {
-				has.add('csp-restrictions', true, false, true);
-				// what a Content Security Policy without 'unsafe-eval' does
 				globalEval = dojo.global.eval;
-				dojo.global.eval = function () {
-					throw new EvalError('eval is not allowed');
-				};
+				return reloadJson(true).then(function () {
+					// what a Content Security Policy without 'unsafe-eval' does
+					dojo.global.eval = function () {
+						throw new EvalError('eval is not allowed');
+					};
+				});
 			},
 
 			teardown: function () {
 				dojo.global.eval = globalEval;
-				has.add('csp-restrictions', hasCspRestrictions, false, true);
+				return reloadJson(hasCspRestrictions);
 			},
 
 			'json content handler': function () {

@@ -1,4 +1,4 @@
-define(["./kernel", "../json", "../has", "require", "../has!csp-restrictions?../json5"], function(dojo, json, has, require){
+define(["./kernel", "../json", "../has", "../has!csp-restrictions?../json5"], function(dojo, json, has, json5){
 
 // module:
 //		dojo/_base/json
@@ -26,9 +26,7 @@ dojo.fromJson = function(/*String*/ js){
 	//		`'{ "foo": [ "bar", 1, { "baz": "thud" } ] }'`
 
 	if(has("csp-restrictions")){
-		// Not a define() parameter: has! above is resolved once, when this module loads, while
-		// require() also finds dojo/json5 if the flag is set later with has.add() and json5 is loaded.
-		return require("../json5").parse(js); // Object
+		return json5.parse(js); // Object
 	}
 	return eval("(" + js + ")"); // Object
 };

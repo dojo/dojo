@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>csp-restrictions tests</title>
+	<script>
+		var ready = 0;
+		var dojoConfig = {
+			async: true,
+			has: { 'csp-restrictions': true },
+			deps: [ 'dojo/_base/json', 'dojo/_base/xhr', 'dojo/rpc/JsonService' ],
+			callback: function () {
+				// A Content Security Policy without 'unsafe-eval'. It is added once the modules have
+				// loaded, because the coverage instrumentation uses the Function constructor.
+				var meta = document.createElement('meta');
+				meta.httpEquiv = 'Content-Security-Policy';
+				meta.content = "script-src 'self'";
+				document.getElementsByTagName('head')[0].appendChild(meta);
+				ready = 1;
+			}
+		};
+
+		// Calls fn from a timer, as code that a WebDriver command runs directly may use eval despite
+		// the policy, and passes its value or the error it throws to done.
+		function runLater(fn, done) {
+			setTimeout(function () {
+				try {
+					done({ value: fn() });
+				}
+				catch (error) {
+					done({ error: error.name + ': ' + error.message });
+				}
+			});
+		}
+	</script>
+	<script src="../../dojo.js"></script>
+</head>
+<body>
+</body>
+</html>

@@ -1,5 +1,4 @@
 define([
-	'require',
 	'intern!object',
 	'intern/chai!assert',
 	'../../../_base/kernel',
@@ -12,29 +11,10 @@ define([
 	'dojo/dom-construct',
 	'dojo/Deferred',
 	'dojo/promise/all',
-	'dojo/has',
 	'dojo/domReady!'
-], function (require, registerSuite, assert, dojo, xhr, baseDeferred, topic,
-			 array, query, JSON, domConstruct, Deferred, all, has) {
+], function (registerSuite, assert, dojo, xhr, baseDeferred, topic,
+			 array, query, JSON, domConstruct, Deferred, all) {
 	var form, topicCount, remover;
-	var jsonMid = require.toAbsMid('../../../_base/json');
-	var hasCspRestrictions = has('csp-restrictions');
-	var globalEval;
-
-	/**
-	 * Reloads dojo/_base/json with csp-restrictions set to the given value, since the module
-	 * gets dojo/json5 only if the flag is set when it loads
-	 */
-	function reloadJson(cspRestrictions) {
-		var dfd = new Deferred();
-		has.add('csp-restrictions', cspRestrictions, false, true);
-		require.undef(jsonMid);
-		require([jsonMid], function () {
-			dfd.resolve();
-		});
-		return dfd.promise;
-	}
-
 	registerSuite({
 		name: 'dojo/_base/xhr',
 
@@ -71,55 +51,6 @@ define([
 				{ foo: 'bar' }
 			);
 			assert.isNull(dojo._contentHandlers.json({ responseText: '' }));
-		},
-
-		'csp-restrictions': {
-			setup: function () {
-				globalEval = dojo.global.eval;
-				return reloadJson(true).then(function () {
-					// what a Content Security Policy without 'unsafe-eval' does
-					dojo.global.eval = function () {
-						throw new EvalError('eval is not allowed');
-					};
-				});
-			},
-
-			teardown: function () {
-				dojo.global.eval = globalEval;
-				return reloadJson(hasCspRestrictions);
-			},
-
-			'json content handler': function () {
-				assert.deepEqual(
-					dojo._contentHandlers.json({
-						responseText: '{ "foo": "bar", "baz": [1, null] }'
-					}),
-					{ foo: 'bar', baz: [1, null] }
-				);
-				assert.deepEqual(
-					dojo._contentHandlers.json({
-						responseText: '{}&&{ "foo": "bar" }'
-					}),
-					{ foo: 'bar' }
-				);
-				assert.isNull(dojo._contentHandlers.json({ responseText: '' }));
-			},
-
-			'json-comment handlers': function () {
-				var responseText = '\tblag\n/*{ "foo": "bar" }*/\n\r\t\r';
-				assert.deepEqual(
-					dojo._contentHandlers['json-comment-filtered']({
-						responseText: responseText
-					}),
-					{ foo: 'bar' }
-				);
-				assert.deepEqual(
-					dojo._contentHandlers['json-comment-optional']({
-						responseText: responseText
-					}),
-					{ foo: 'bar' }
-				);
-			}
 		},
 
 		'json-comment-filtered handler': function () {

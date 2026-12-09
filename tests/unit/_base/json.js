@@ -1,29 +1,8 @@
 define([
-	'require',
 	'intern!object',
 	'intern/chai!assert',
-	'dojo/has',
-	'dojo/Deferred',
 	'../../../_base/json'
-], function (require, registerSuite, assert, has, Deferred, json) {
-	var jsonMid = require.toAbsMid('../../../_base/json');
-	var hasCspRestrictions = has('csp-restrictions');
-	var globalEval;
-
-	/**
-	 * Reloads dojo/_base/json with csp-restrictions set to the given value, since the module
-	 * gets dojo/json5 only if the flag is set when it loads
-	 */
-	function reloadJson(cspRestrictions) {
-		var dfd = new Deferred();
-		has.add('csp-restrictions', cspRestrictions, false, true);
-		require.undef(jsonMid);
-		require([jsonMid], function () {
-			dfd.resolve();
-		});
-		return dfd.promise;
-	}
-
+], function (registerSuite, assert, json) {
 	registerSuite({
 		name: 'dojo/_base/json',
 		'toJson and fromJson': function () {
@@ -93,37 +72,6 @@ define([
 			assert.isFunction(testObj.func);
 			assert.isNumber(testObj.number);
 			assert.deepEqual(json.fromJson('{x: 1 + 1}'), { x: 2 });
-		},
-
-		'csp-restrictions': {
-			setup: function () {
-				globalEval = json.global.eval;
-				return reloadJson(true).then(function () {
-					// what a Content Security Policy without 'unsafe-eval' does
-					json.global.eval = function () {
-						throw new EvalError('eval is not allowed');
-					};
-				});
-			},
-
-			teardown: function () {
-				json.global.eval = globalEval;
-				return reloadJson(hasCspRestrictions);
-			},
-
-			'fromJson parses JSON5': function () {
-				assert.deepEqual(
-					json.fromJson('{a: 1, \'b\': [2, 3,], /* c */ "d": null}'),
-					{ a: 1, b: [2, 3], d: null }
-				);
-				assert.isNull(json.fromJson(null));
-			},
-
-			'fromJson rejects expressions': function () {
-				assert.throws(function () {
-					json.fromJson('{x: 1 + 1}');
-				}, SyntaxError);
-			}
 		},
 
 		'toJson called on string': function () {

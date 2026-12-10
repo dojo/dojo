@@ -1,4 +1,4 @@
-define(["./kernel", "../json", "../has", "../has!csp-restrictions?../json5"], function(dojo, json, has, json5){
+define(["./kernel", "../json", "../has!csp-restrictions?../json5"], function(dojo, json, json5){
 
 // module:
 //		dojo/_base/json
@@ -25,7 +25,7 @@ dojo.fromJson = function(/*String*/ js){
 	//		a string literal of a JavaScript expression, for instance:
 	//		`'{ "foo": [ "bar", 1, { "baz": "thud" } ] }'`
 
-	if(has("csp-restrictions")){
+	if(json5){
 		return json5.parse(js); // Object
 	}
 	return eval("(" + js + ")"); // Object

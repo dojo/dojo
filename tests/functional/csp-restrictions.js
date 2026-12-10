@@ -1,0 +1,114 @@
+define([
+	'require',
+	'intern!object',
+	'intern/chai!assert'
+], function (require, registerSuite, assert) {
+	/* global runLater */
+	registerSuite({
+		name: 'csp-restrictions',
+
+		before: function () {
+			return this.get('remote')
+				.get(require.toUrl('./csp-restrictions.html'))
+				.setExecuteAsyncTimeout(5000)
+				.executeAsync(function (done) {
+					// not support/ready: pollUntil uses the Function constructor, which the page's policy may block
+					(function wait() {
+						if (window.ready) {
+							done();
+						}
+						else {
+							setTimeout(wait, 50);
+						}
+					})();
+				});
+		},
+
+		'dojo.fromJson parses JSON5': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						var json = require('dojo/_base/json');
+						return [
+							json.fromJson('{a: 1, \'b\': [2, 3,], /* c */ "d": null}'),
+							json.fromJson(null)
+						];
+					}, done);
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: [ { a: 1, b: [ 2, 3 ], d: null }, null ] });
+				});
+		},
+
+		'dojo.fromJson rejects expressions': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						return require('dojo/_base/json').fromJson('{x: 1 + 1}');
+					}, done);
+				})
+				.then(function (result) {
+					assert.match(result.error, /^SyntaxError: /);
+				});
+		},
+
+		'dojo/_base/xhr json content handler': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						var handlers = require('dojo/_base/xhr').contentHandlers;
+						return [
+							handlers.json({ responseText: '{ "foo": "bar", "baz": [1, null] }' }),
+							handlers.json({ responseText: '{}&&{ "foo": "bar" }' }),
+							handlers.json({ responseText: '' })
+						];
+					}, done);
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: [ { foo: 'bar', baz: [ 1, null ] }, { foo: 'bar' }, null ] });
+				});
+		},
+
+		'dojo/_base/xhr json-comment content handlers': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						var handlers = require('dojo/_base/xhr').contentHandlers;
+						var responseText = '\tblag\n/*{ "foo": "bar" }*/\n\r\t\r';
+						return [
+							handlers['json-comment-filtered']({ responseText: responseText }),
+							handlers['json-comment-optional']({ responseText: responseText })
+						];
+					}, done);
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: [ { foo: 'bar' }, { foo: 'bar' } ] });
+				});
+		},
+
+		'dojo/rpc/JsonService SMD string': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						var JsonService = require('dojo/rpc/JsonService');
+						return new JsonService({ smdStr: '{objectName: "testClass", methods: []}' }).smd.objectName;
+					}, done);
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: 'testClass' });
+				});
+		},
+
+		'dojo.eval': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						return require('dojo/_base/kernel').eval('1');
+					}, done);
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { error: 'Error: dojo.eval is not available with has("csp-restrictions")' });
+				});
+		}
+	});
+});

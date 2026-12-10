@@ -455,7 +455,8 @@ define([
 			},
 
 			teardown: function () {
-				has.add('csp-restrictions', hasCspRestrictions);
+				// put back the value from before setup; without force (the last argument), has.add() keeps true
+				has.add('csp-restrictions', hasCspRestrictions, false, true);
 			},
 
 			'.forEach': function () {

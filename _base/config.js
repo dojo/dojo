@@ -130,8 +130,8 @@ return {
 	//		such as the table wrappers of toDom(), empty strings and the iframe of dojo/request/iframe,
 	//		so a sanitizing createHTML() can break Dojo. Unless the page also has a default policy with
 	//		createScript(), it needs has("csp-restrictions"), as dojo.js fails to load otherwise, and
-	//		features that evaluate strings as code do not work: dojo.eval, dojo.fromJson (and so
-	//		handleAs "json" in dojo.xhr), handleAs "javascript", functions written as code in parser
+	//		features that evaluate strings as code do not work: dojo.eval, expressions in dojo.fromJson
+	//		(it accepts JSON5 only), handleAs "javascript", functions written as code in parser
 	//		attributes and dojo/method scripts, and the synchronous loader.
 	trustedTypesPolicy: undefined,
 
@@ -159,6 +159,14 @@ return {
 	//		Should be used with deps.
 	callback: undefined,
 	
+	// has: Object
+	//		Feature flags for has(), keyed by feature name; set it in the dojoConfig object.
+	//		`has: { "csp-restrictions": true }` is for pages whose Content Security Policy does
+	//		not allow 'unsafe-eval': Dojo then avoids eval() and the Function constructor where
+	//		it can. For example, dojo.fromJson and data-dojo-props are parsed as JSON5, and
+	//		dojo.eval and string callbacks in dojo/_base/array throw.
+	has: undefined,
+
 	// deferredInstrumentation: Boolean
 	//		Whether deferred instrumentation should be loaded or included
 	//		in builds.

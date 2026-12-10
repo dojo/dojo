@@ -71,6 +71,7 @@ define([
 
 			assert.isFunction(testObj.func);
 			assert.isNumber(testObj.number);
+			assert.deepEqual(json.fromJson('{x: 1 + 1}'), { x: 2 });
 		},
 
 		'toJson called on string': function () {

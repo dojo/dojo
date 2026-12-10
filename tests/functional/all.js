@@ -5,6 +5,7 @@ define([
 	'./_base/loader',
 	'./behavior',
 	'./cookie',
+	'./csp-restrictions',
 	'./dnd',
 	'./fx',
 	'./fx/Toggler',

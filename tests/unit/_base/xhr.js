@@ -43,6 +43,16 @@ define([
 			);
 		},
 
+		'json content handler with {}&& prefix': function () {
+			assert.deepEqual(
+				dojo._contentHandlers.json({
+					responseText: '{}&&{ "foo": "bar" }'
+				}),
+				{ foo: 'bar' }
+			);
+			assert.isNull(dojo._contentHandlers.json({ responseText: '' }));
+		},
+
 		'json-comment-filtered handler': function () {
 			var object = {
 				foo: 'bar',

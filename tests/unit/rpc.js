@@ -45,6 +45,11 @@ define([
 			'SMD loading': function () {
 				var svc = new JsonService(require.toUrl('./rpc/support/testClass.smd'));
 				assert.strictEqual(svc.smd.objectName, 'testClass');
+			},
+
+			'SMD string': function () {
+				var svc = new JsonService({ smdStr: '{objectName: "testClass", methods: []}' });
+				assert.strictEqual(svc.smd.objectName, 'testClass');
 			}
 		},
 

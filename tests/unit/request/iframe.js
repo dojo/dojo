@@ -19,6 +19,22 @@ define([
 			form = null;
 		},
 
+		'.create with a string': function () {
+			var def = this.async(),
+				frame;
+
+			window.iframeCreateStringLoaded = def.callback(function () {
+				assert.strictEqual(frame.getAttribute('onload'), 'iframeCreateStringLoaded();');
+			});
+			frame = iframe.create('iframeCreateString', 'iframeCreateStringLoaded();');
+
+			def.promise.always(function () {
+				domConstruct.destroy(frame);
+				window.iframeCreateString = undefined;
+				window.iframeCreateStringLoaded = undefined;
+			});
+		},
+
 		'.get text': function () {
 			var def = this.async();
 

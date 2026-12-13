@@ -11,11 +11,12 @@ define([
 	'../dom',
 	'../dom-construct',
 	'../_base/window',
+	'../on',
 	// NodeList enhancement modules;
 	// must be loaded (but no reference needed)
 	'../NodeList-dom',
         '../NodeList-manipulate'
-], function(module, require, watch, util, handlers, lang, ioQuery, query, has, dom, domConstruct, win){
+], function(module, require, watch, util, handlers, lang, ioQuery, query, has, dom, domConstruct, win, on){
 	var mid = module.id.replace(/[\/\.\-]/g, '_'),
 		onload = mid + '_onload';
 
@@ -70,6 +71,8 @@ define([
 	}
 
 	function create(name, onloadstr, uri){
+		// onloadstr is either a string of JavaScript for the onload attribute of the iframe, or a
+		// function, which is attached with dojo/on so that the markup has no inline event handler.
 		if(win.global[name]){
 			return win.global[name];
 		}
@@ -87,10 +90,15 @@ define([
 			uri = (has('config-dojoBlankHtmlUrl')||require.toUrl('dojo/resources/blank.html'));
 		}
 
-		var frame = domConstruct.place(
-			'<iframe id="'+name+'" name="'+name+'" src="'+uri+'" onload="'+onloadstr+
-			'" style="position: absolute; left: 1px; top: 1px; height: 1px; width: 1px; visibility: hidden">',
-			win.body());
+		var isFunction = lang.isFunction(onloadstr),
+			frame = domConstruct.toDom(
+				'<iframe id="'+name+'" name="'+name+'" src="'+uri+'"'+
+				(isFunction ? '' : ' onload="'+onloadstr+'"')+
+				' style="position: absolute; left: 1px; top: 1px; height: 1px; width: 1px; visibility: hidden">');
+		if(isFunction){
+			on(frame, 'load', onloadstr);
+		}
+		domConstruct.place(frame, win.body());
 
 		win.global[name] = frame;
 
@@ -355,7 +363,9 @@ define([
 		}
 
 		if(!iframe._frame){
-			iframe._frame = iframe.create(iframe._iframeName, onload + '();');
+			iframe._frame = iframe.create(iframe._iframeName, function(){
+				win.global[onload]();
+			});
 		}
 
 		var dfd = util.deferred(response, null, isValid, isReady, handleResponse, last);

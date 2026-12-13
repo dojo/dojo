@@ -53,9 +53,11 @@ return kernel.io.iframe = {
 		// fname: String
 		//		The name of the iframe. Used for the name attribute on the
 		//		iframe.
-		// onloadstr: String
+		// onloadstr: String|Function
 		//		A string of JavaScript that will be executed when the content
-		//		in the iframe loads.
+		//		in the iframe loads, or a function to call then. A function
+		//		needs no inline event handler, so it also works with a
+		//		Content Security Policy that does not allow 'unsafe-inline'.
 		// uri: String
 		//		The value of the src attribute on the iframe element. If a
 		//		value is not given, then dojo/resources/blank.html will be

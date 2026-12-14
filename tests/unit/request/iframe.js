@@ -35,6 +35,20 @@ define([
 			});
 		},
 
+		'.create with a function': function () {
+			var def = this.async(),
+				frame;
+
+			frame = iframe.create('iframeCreateFunction', null, null, def.callback(function () {
+				assert.isFalse(frame.hasAttribute('onload'));
+			}));
+
+			def.promise.always(function () {
+				domConstruct.destroy(frame);
+				window.iframeCreateFunction = undefined;
+			});
+		},
+
 		'.get text': function () {
 			var def = this.async();
 

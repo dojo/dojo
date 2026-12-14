@@ -45,7 +45,7 @@ return kernel.io.iframe = {
 	//		Deprecated, use dojo/request/iframe instead.
 	//		Sends an Ajax I/O call using and Iframe (for instance, to upload files)
 
-	create: function(fname, onloadstr, uri){
+	create: function(fname, onloadstr, uri, onloadfn){
 		// summary:
 		//		Creates a hidden iframe in the page. Used mostly for IO
 		//		transports.  You do not need to call this to start a
@@ -53,15 +53,18 @@ return kernel.io.iframe = {
 		// fname: String
 		//		The name of the iframe. Used for the name attribute on the
 		//		iframe.
-		// onloadstr: String|Function
+		// onloadstr: String
 		//		A string of JavaScript that will be executed when the content
-		//		in the iframe loads, or a function to call then. A function
-		//		needs no inline event handler, so it also works with a
-		//		Content Security Policy that does not allow 'unsafe-inline'.
+		//		in the iframe loads.
 		// uri: String
 		//		The value of the src attribute on the iframe element. If a
 		//		value is not given, then dojo/resources/blank.html will be
 		//		used.
+		// onloadfn: Function?
+		//		A function to call when the content in the iframe loads. It
+		//		needs no inline event handler, so unlike onloadstr it also
+		//		works with a Content Security Policy that does not allow
+		//		'unsafe-inline'.
 	},
 	setSrc: function(iframe, src, replace){
 		// summary:

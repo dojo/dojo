@@ -27,9 +27,10 @@ define([
 		//		jsonp: "callback". For AOL JSONP calls it is normally
 		//		jsonp: "c".
 		// checkString: String
-		//		A string of JavaScript that when evaluated like so:
-		//		"typeof(" + checkString + ") != 'undefined'"
-		//		being true means that the script fetched has been loaded.
+		//		The name of a variable, or a dotted path to one, that the
+		//		fetched script defines; see dojo/request/script for how it is
+		//		checked, including the has("csp-restrictions") behavior for
+		//		arbitrary expressions.
 		//		Do not use this if doing a JSONP type of call (use callbackParamName instead).
 		// frameDoc: Document
 		//		The Document object for a child iframe. If this is passed in, the script
@@ -218,8 +219,7 @@ define([
 			}
 
 			//Check for finished "checkString" case.
-			var checkString = ioArgs.args.checkString;
-			return checkString && eval("typeof(" + checkString + ") != 'undefined'");
+			return _script._isCheckStringReady(ioArgs.args.checkString);
 
 
 		},

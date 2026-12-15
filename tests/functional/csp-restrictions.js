@@ -111,6 +111,27 @@ define([
 				});
 		},
 
+		'dojo/request/script checkString': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					// from a timer, as in runLater
+					setTimeout(function () {
+						require('dojo/request/script').get('/__services/request/script', {
+							query: { checkString: 'myTasks' },
+							checkString: 'myTasks',
+							timeout: 2000
+						}).then(function () {
+							done({ value: window.myTasks });
+						}, function (error) {
+							done({ error: error.name + ': ' + error.message });
+						});
+					});
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: [ 'Take out trash.', 'Do dishes.', 'Brush teeth.' ] });
+				});
+		},
+
 		'dojo/request/iframe': function () {
 			return this.get('remote')
 				.executeAsync(function (done) {

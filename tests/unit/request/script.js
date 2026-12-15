@@ -46,6 +46,19 @@ define([
 			);
 		},
 
+		'checkString dotted path': function () {
+			window.__dojoCheckStringTest = { ready: true };
+			try {
+				assert.isTrue(script._isCheckStringReady('__dojoCheckStringTest.ready'));
+				assert.isFalse(script._isCheckStringReady('__dojoCheckStringTest.missing'));
+				assert.isFalse(script._isCheckStringReady('__dojoMissingTest.ready'));
+				assert.isFalse(script._isCheckStringReady(''));
+			}
+			finally {
+				delete window.__dojoCheckStringTest;
+			}
+		},
+
 		'script error event': function () {
 			var def = this.async();
 

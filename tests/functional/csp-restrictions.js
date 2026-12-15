@@ -109,6 +109,26 @@ define([
 				.then(function (result) {
 					assert.deepEqual(result, { error: 'Error: dojo.eval is not available with has("csp-restrictions")' });
 				});
+		},
+
+		'dojo/request/iframe': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					// from a timer, as in runLater
+					setTimeout(function () {
+						require('dojo/request/iframe').get('/__services/request/iframe', {
+							query: { type: 'text' },
+							timeout: 2000
+						}).then(function (value) {
+							done({ value: value });
+						}, function (error) {
+							done({ error: error.name + ': ' + error.message });
+						});
+					});
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: 'iframe succeeded' });
+				});
 		}
 	});
 });

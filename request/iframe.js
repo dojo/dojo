@@ -11,11 +11,12 @@ define([
 	'../dom',
 	'../dom-construct',
 	'../_base/window',
+	'../on',
 	// NodeList enhancement modules;
 	// must be loaded (but no reference needed)
 	'../NodeList-dom',
         '../NodeList-manipulate'
-], function(module, require, watch, util, handlers, lang, ioQuery, query, has, dom, domConstruct, win){
+], function(module, require, watch, util, handlers, lang, ioQuery, query, has, dom, domConstruct, win, on){
 	var mid = module.id.replace(/[\/\.\-]/g, '_'),
 		onload = mid + '_onload';
 
@@ -69,7 +70,10 @@ define([
 		};
 	}
 
-	function create(name, onloadstr, uri){
+	function create(name, onloadstr, uri, onloadfn){
+		// onloadstr is a string of JavaScript for the onload attribute of the iframe. onloadfn is a
+		// function, which is attached with dojo/on so that the markup has no inline event handler.
+		// Callers pass one or the other; with both, both run, and with neither, nothing runs on load.
 		if(win.global[name]){
 			return win.global[name];
 		}
@@ -87,10 +91,14 @@ define([
 			uri = (has('config-dojoBlankHtmlUrl')||require.toUrl('dojo/resources/blank.html'));
 		}
 
-		var frame = domConstruct.place(
-			'<iframe id="'+name+'" name="'+name+'" src="'+uri+'" onload="'+onloadstr+
-			'" style="position: absolute; left: 1px; top: 1px; height: 1px; width: 1px; visibility: hidden">',
-			win.body());
+		var frame = domConstruct.toDom(
+			'<iframe id="'+name+'" name="'+name+'" src="'+uri+'"'+
+			(lang.isString(onloadstr) ? ' onload="'+onloadstr+'"' : '')+
+			' style="position: absolute; left: 1px; top: 1px; height: 1px; width: 1px; visibility: hidden">');
+		if(onloadfn){
+			on(frame, 'load', onloadfn);
+		}
+		domConstruct.place(frame, win.body());
 
 		win.global[name] = frame;
 
@@ -355,7 +363,9 @@ define([
 		}
 
 		if(!iframe._frame){
-			iframe._frame = iframe.create(iframe._iframeName, onload + '();');
+			iframe._frame = iframe.create(iframe._iframeName, null, null, function(){
+				win.global[onload]();
+			});
 		}
 
 		var dfd = util.deferred(response, null, isValid, isReady, handleResponse, last);

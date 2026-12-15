@@ -19,6 +19,36 @@ define([
 			form = null;
 		},
 
+		'.create with a string': function () {
+			var def = this.async(),
+				frame;
+
+			window.iframeCreateStringLoaded = def.callback(function () {
+				assert.strictEqual(frame.getAttribute('onload'), 'iframeCreateStringLoaded();');
+			});
+			frame = iframe.create('iframeCreateString', 'iframeCreateStringLoaded();');
+
+			def.promise.always(function () {
+				domConstruct.destroy(frame);
+				window.iframeCreateString = undefined;
+				window.iframeCreateStringLoaded = undefined;
+			});
+		},
+
+		'.create with a function': function () {
+			var def = this.async(),
+				frame;
+
+			frame = iframe.create('iframeCreateFunction', null, null, def.callback(function () {
+				assert.isFalse(frame.hasAttribute('onload'));
+			}));
+
+			def.promise.always(function () {
+				domConstruct.destroy(frame);
+				window.iframeCreateFunction = undefined;
+			});
+		},
+
 		'.get text': function () {
 			var def = this.async();
 

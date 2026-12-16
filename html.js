@@ -1,5 +1,5 @@
-define(["./_base/kernel", "./_base/lang", "./_base/array", "./_base/declare", "./dom", "./dom-construct", "./parser"],
-	function(kernel, lang, darray, declare, dom, domConstruct, parser){
+define(["./_base/kernel", "./_base/lang", "./_base/array", "./_base/declare", "./dom", "./dom-construct", "./parser", "./has"],
+	function(kernel, lang, darray, declare, dom, domConstruct, parser, has){
 	// module:
 	//		dojo/html
 
@@ -171,7 +171,9 @@ define(["./_base/kernel", "./_base/lang", "./_base/array", "./_base/declare", ".
 					// FIXME: need to allow the user to provide a content error message string
 					var errMess = this.onContentError(e);
 					try{
-						node.innerHTML = errMess;
+						// a page that enforces Trusted Types only accepts TrustedHTML here
+						var trustedTypesPolicy = has("config-trustedTypesPolicy");
+						node.innerHTML = trustedTypesPolicy ? trustedTypesPolicy.createHTML(errMess) : errMess;
 					}catch(e){
 						console.error('Fatal ' + this.declaredClass + '.setContent could not change content due to '+e.message, e);
 					}

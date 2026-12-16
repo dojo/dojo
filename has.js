@@ -135,7 +135,11 @@ define(["./global", "require", "module"], function(global, require, module){
 	has.clearElement = function(element){
 		// summary:
 		//	 Deletes the contents of the element passed to test functions.
-		element.innerHTML= "";
+		// Remove the child nodes instead of assigning innerHTML, which is
+		// a Trusted Types sink on pages that enforce Trusted Types.
+		while(element.firstChild){
+			element.removeChild(element.firstChild);
+		}
 		return element;
 	};
 

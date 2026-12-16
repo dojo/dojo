@@ -110,10 +110,26 @@ define([
 	function isReadyScript(response){
 		return !!this.scriptLoaded;
 	}
+	function isCheckStringReady(checkString){
+		if(!checkString){
+			return false;
+		}
+		if(/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(checkString)){
+			// A variable name or dotted path, the documented use, can be
+			// resolved without eval(), so checkString also works on pages
+			// whose CSP does not allow 'unsafe-eval'. Unlike the eval()
+			// form, a missing intermediate object is simply not ready
+			// instead of throwing a ReferenceError.
+			return lang.getObject(checkString, false) !== undefined;
+		}
+		if(has('csp-restrictions')){
+			// Arbitrary expressions cannot be evaluated without eval().
+			return false;
+		}
+		return eval('typeof(' + checkString + ') !== "undefined"');
+	}
 	function isReadyCheckString(response){
-		var checkString = response.options.checkString;
-
-		return checkString && eval('typeof(' + checkString + ') !== "undefined"');
+		return isCheckStringReady(response.options.checkString);
 	}
 	function handleResponse(response, error){
 		if(this.canDelete){
@@ -207,9 +223,12 @@ define([
 		//		jsonp: "callback". For AOL JSONP calls it is normally
 		//		jsonp: "c".
 		// checkString: String?
-		//		A string of JavaScript that when evaluated like so:
-		//		"typeof(" + checkString + ") != 'undefined'"
-		//		being true means that the script fetched has been loaded.
+		//		The name of a variable, or a dotted path to one, that the
+		//		fetched script defines; the script is considered loaded once
+		//		it is no longer undefined. Other JavaScript expressions are
+		//		evaluated like "typeof(" + checkString + ") != 'undefined'",
+		//		except with has("csp-restrictions"), where they never become
+		//		ready because evaluating them would need eval().
 		//		Do not use this if doing a JSONP type of call (use `jsonp` instead).
 		// frameDoc: Document?
 		//		The Document object of a child iframe. If this is passed in, the script
@@ -237,6 +256,7 @@ define([
 	// TODO: Remove in 2.0
 	script._attach = attach;
 	script._remove = remove;
+	script._isCheckStringReady = isCheckStringReady;
 	script._callbacksProperty = mid + '_callbacks';
 
 	return script;

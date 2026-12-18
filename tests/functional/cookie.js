@@ -62,6 +62,30 @@ define([
 			}
 		},
 
+		'invalid name and properties are rejected': function () {
+			return this.get('remote').executeAsync(function (done) {
+				require(['dojo/cookie'], function (cookie) {
+					var results = {};
+					try {
+						cookie('x=y; session', 'attacker');
+						results.name = 'accepted';
+					} catch (e) {
+						results.name = 'rejected';
+					}
+					try {
+						cookie('dojo_test', 'value', { path: '/; Domain=example.test; Secure' });
+						results.props = 'accepted';
+					} catch (e) {
+						results.props = 'rejected';
+					}
+					done(results);
+				});
+			}).then(function (actual) {
+				assert.equal(actual.name, 'rejected');
+				assert.equal(actual.props, 'rejected');
+			});
+		},
+
 		get: {
 			'an existing cookie': function () {
 				return this.get('remote').executeAsync(function (done) {

@@ -214,6 +214,11 @@ define([
 			'with equals': function () {
 				store.target = store.target.slice(0, -1) + '=';
 				assert.equal(store.target + 'foo', store._getTarget('foo'));
+			},
+			'rejects ids that would escape the target': function () {
+				assert.throws(function () { store._getTarget(''); });
+				assert.throws(function () { store._getTarget('.'); });
+				assert.throws(function () { store._getTarget('..'); });
 			}
 		},
 

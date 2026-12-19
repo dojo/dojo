@@ -65,13 +65,13 @@ dojo.cookie = function(/*String*/name, /*String?*/ value, /*__cookieProps?*/ pro
 		}
 		if(exp && exp.toUTCString){ props.expires = exp.toUTCString(); }
 
-		if(!/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(name)){
+		if(!name || /[;\u0000-\u001f\u007f]/.test(name)){
 			throw new Error("Invalid cookie name");
 		}
 		value = encodeURIComponent(value);
 		var updatedCookie = name + "=" + value, propName;
 		for(propName in props){
-			if(!/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(propName) || /[;\u0000-\u001f\u007f]/.test(String(props[propName]))){
+			if(!propName || /[^!#$%&'*+\-.^_`|~0-9A-Za-z]/.test(propName) || /[;\u0000-\u001f\u007f]/.test(String(props[propName]))){
 				throw new Error("Invalid cookie property");
 			}
 			updatedCookie += "; " + propName;

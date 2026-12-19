@@ -62,6 +62,24 @@ define([
 			}
 		},
 
+		'a cookie name containing a URL (dojox grid persistence)': function () {
+			return this.get('remote').executeAsync(function (done) {
+				require(['dojo/cookie'], function (cookie) {
+					// dojox grid plugins name their cookie
+					// window.location + "/" + grid.id, which contains
+					// characters outside the RFC 6265 token set (":", "/").
+					// That must keep working; only ";" and control
+					// characters are rejected in names.
+					cookie('https://example.test/app/grid1', 'value');
+					var actual = cookie('https://example.test/app/grid1');
+					cookie('https://example.test/app/grid1', null, { expires: -1 });
+					done(actual);
+				});
+			}).then(function (actual) {
+				assert.equal(actual, 'value');
+			});
+		},
+
 		'invalid name and properties are rejected': function () {
 			return this.get('remote').executeAsync(function (done) {
 				require(['dojo/cookie'], function (cookie) {

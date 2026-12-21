@@ -65,7 +65,7 @@ dojo.cookie = function(/*String*/name, /*String?*/ value, /*__cookieProps?*/ pro
 		}
 		if(exp && exp.toUTCString){ props.expires = exp.toUTCString(); }
 
-		if(!name || /[;\u0000-\u001f\u007f]/.test(name)){
+		if(!(name = String(name)) || /[=;\u0000-\u0020\u007f]/.test(name)){
 			throw new Error("Invalid cookie name");
 		}
 		value = encodeURIComponent(value);

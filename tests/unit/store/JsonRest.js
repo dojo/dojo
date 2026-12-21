@@ -216,7 +216,7 @@ define([
 				assert.equal(store.target + 'foo', store._getTarget('foo'));
 			},
 			'rejects ids that would escape the target': function () {
-				assert.throws(function () { store._getTarget(''); });
+				assert.throws(function () { store._getTarget(''); }); assert.throws(function () { store._getTarget(new String('')); }); assert.throws(function () { store._getTarget(new String('.')); }); assert.throws(function () { store._getTarget(new String('..')); });
 				assert.throws(function () { store._getTarget('.'); });
 				assert.throws(function () { store._getTarget('..'); });
 			}

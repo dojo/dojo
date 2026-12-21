@@ -85,7 +85,7 @@ define([
 				require(['dojo/cookie'], function (cookie) {
 					var results = {};
 					try {
-						cookie('x=y; session', 'attacker');
+						cookie('x=y', 'attacker');
 						results.name = 'accepted';
 					} catch (e) {
 						results.name = 'rejected';

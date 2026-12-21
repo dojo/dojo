@@ -1547,6 +1547,60 @@ doh.register("testsDOH.data.ItemFileWriteStore",
 			store.fetchItemByIdentity({identity: 10, onError: onError, onItem: onItem});
 			return deferred;
 		},
+		function testReferenceIntegrity_identitiesNamedLikeObjectPrototypeProperties(){
+			// summary:
+			//		Verify that references held by items whose identity is the name of an
+			//		Object.prototype property are tracked without changing Object.prototype,
+			//		Object or other built-ins.
+			// description:
+			//		The reverse reference map is a plain object keyed by the identity of the
+			//		item holding the reference.  Identities such as "__proto__", "constructor"
+			//		or "toString" must become entries of that map, or be left out of it,
+			//		and never select an object found through its prototype chain.
+			var attributes = ["refFromProto", "childOfProto", "refFromArrayProto",
+				"refFromConstructor", "childOfConstructor", "refFromToString"];
+			var store = new dojo.data.ItemFileWriteStore({data: {
+				identifier: "id",
+				items: [
+					{id: "target", name: "Target"},
+					{id: "__proto__", name: "Proto", refFromProto: {_reference: "target"}, childOfProto: {id: "child1", name: "Child 1"}},
+					{id: [["__proto__"]], name: "Array proto", refFromArrayProto: {_reference: "target"}},
+					{id: "constructor", name: "Constructor", refFromConstructor: {_reference: "target"}, childOfConstructor: {id: "child2", name: "Child 2"}},
+					{id: "toString", name: "ToString", refFromToString: {_reference: "target"}}
+				]
+			}});
+			var i;
+			try{
+				var target = null, constructorItem = null, toStringItem = null;
+				store.fetchItemByIdentity({identity: "target", onItem: function(item){ target = item; }});
+				store.fetchItemByIdentity({identity: "constructor", onItem: function(item){ constructorItem = item; }});
+				store.fetchItemByIdentity({identity: "toString", onItem: function(item){ toStringItem = item; }});
+				doh.assertTrue(store.isItem(target));
+				doh.assertTrue(store.isItem(constructorItem));
+				doh.assertTrue(store.isItem(toStringItem));
+
+				var plainObject = {};
+				for(i = 0; i < attributes.length; i++){
+					doh.assertFalse(attributes[i] in plainObject);
+					doh.assertFalse(attributes[i] in Object);
+					doh.assertFalse(attributes[i] in Object.prototype.toString);
+				}
+
+				// The references held by the indexed items are still cleaned up on delete.
+				doh.assertEqual(1, store.getValues(constructorItem, "refFromConstructor").length);
+				doh.assertEqual(1, store.getValues(toStringItem, "refFromToString").length);
+				store.deleteItem(target);
+				doh.assertEqual(0, store.getValues(constructorItem, "refFromConstructor").length);
+				doh.assertEqual(0, store.getValues(toStringItem, "refFromToString").length);
+			}finally{
+				// do not let a failure here affect the tests that run after this one
+				for(i = 0; i < attributes.length; i++){
+					delete Object.prototype[attributes[i]];
+					delete Object[attributes[i]];
+					delete Object.prototype.toString[attributes[i]];
+				}
+			}
+		},
 		function testReadAPI_close_dirty_failure(){
 			// summary:
 			//		Function to test the close api properly clears the store for reload when clearOnClose is set.

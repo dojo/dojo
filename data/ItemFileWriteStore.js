@@ -229,7 +229,7 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 
 			//Backup the map, we'll have to restore it potentially, in a revert.
 			if(item[this._reverseRefMap]){
-				item["backup_" + this._reverseRefMap] = lang.clone(item[this._reverseRefMap]);
+				item["backup_" + this._reverseRefMap] = this._cloneReferenceMap(item[this._reverseRefMap]);
 			}
 
 			//TODO:  This causes a reversion problem.  This list won't be restored on revert since it is
@@ -254,16 +254,18 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 			if(references){
 				//Look through all the items noted as references to clean them up.
 				for(var itemId in references){
-					var containingItem = null;
-					if(this._itemsByIdentity){
-						containingItem = this._itemsByIdentity[itemId];
-					}else{
-						containingItem = this._arrayOfAllItems[itemId];
+					if(!Object.prototype.hasOwnProperty.call(references, itemId)){
+						continue;
 					}
+					// _getItemByIdentity only returns items the identity table owns
+					var containingItem = this._getItemByIdentity(itemId);
 					//We have a reference to a containing item, now we have to process the
 					//attributes and clear all references to the item being deleted.
 					if(containingItem){
 						for(var attribute in references[itemId]){
+							if(!Object.prototype.hasOwnProperty.call(references[itemId], attribute)){
+								continue;
+							}
 							var oldValues = this.getValues(containingItem, attribute) || [];
 							var newValues = arrayUtil.filter(oldValues, function(possibleItem){
 								return !(this.isItem(possibleItem) && this.getIdentity(possibleItem) == identity);
@@ -350,7 +352,7 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 				if((key === this._storeRefPropName) || (key === this._itemNumPropName) || (key === this._rootItemPropName)){
 					copyOfItemState[key] = item[key];
 				}else if(key === this._reverseRefMap){
-					copyOfItemState[key] = lang.clone(item[key]);
+					copyOfItemState[key] = this._cloneReferenceMap(item[key]);
 				}else{
 					copyOfItemState[key] = item[key].slice(0, item[key].length);
 				}
@@ -420,7 +422,7 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 					arrayUtil.forEach(newValueArray, function(possibleItem){
 						if(this.isItem(possibleItem)){
 							var id = this.getIdentity(possibleItem);
-							if(map[id.toString()]){
+							if(Object.prototype.hasOwnProperty.call(map, id.toString())){
 								delete map[id.toString()];
 							}else{
 								this._addReferenceToMap(possibleItem, item, attribute);
@@ -471,12 +473,21 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 		//		The attribute on parentItem that contains the new reference.
 
 		var parentId = this.getIdentity(parentItem);
+		if(String(parentId) === "__proto__" || attribute === "__proto__"){
+			// the map is a plain object, so this key would reach Object.prototype
+			// instead of an entry of the map; such an item is not indexed by
+			// identity either (see ItemFileReadStore._getItemsFromLoadedData)
+			return;
+		}
 		var references = refItem[this._reverseRefMap];
 
 		if(!references){
 			references = refItem[this._reverseRefMap] = {};
 		}
-		var itemRef = references[parentId];
+		// only reuse an entry the map owns: an identity such as "constructor" or
+		// "toString" would otherwise find a built-in through the prototype chain
+		// and the attribute would be set on that built-in
+		var itemRef = Object.prototype.hasOwnProperty.call(references, parentId) ? references[parentId] : null;
 		if(!itemRef){
 			itemRef = references[parentId] = {};
 		}
@@ -501,6 +512,9 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 		var itemId;
 		if(references){
 			for(itemId in references){
+				if(!Object.prototype.hasOwnProperty.call(references, itemId)){
+					continue;
+				}
 				if(itemId == identity){
 					delete references[itemId][attribute];
 					if(this._isEmpty(references[itemId])){
@@ -512,6 +526,29 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 				delete refItem[this._reverseRefMap];
 			}
 		}
+	},
+
+	_cloneReferenceMap: function(/* Object */ references){
+		// summary:
+		//		Copies a reverse reference map, {parentIdentity: {attribute: true}}.
+		// description:
+		//		lang.clone() is not used because it creates the copy with
+		//		new src.constructor(), and "constructor" is an entry of the map
+		//		when an item with that identity (or an attribute with that name)
+		//		holds a reference.
+		var copy = {}, parentId, attribute, from, to;
+		for(parentId in references){
+			if(Object.prototype.hasOwnProperty.call(references, parentId)){
+				from = references[parentId];
+				to = copy[parentId] = {};
+				for(attribute in from){
+					if(Object.prototype.hasOwnProperty.call(from, attribute)){
+						to[attribute] = from[attribute];
+					}
+				}
+			}
+		}
+		return copy;
 	},
 
 	_dumpReferenceMap: function(){

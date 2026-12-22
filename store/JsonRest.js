@@ -69,7 +69,8 @@ return declare("dojo.store.JsonRest", base, {
 		//		The identity of the requested target
 		var target = this.target;
 		if(typeof id != "undefined"){
-			if((id = String(id)) === "" || id === "." || id === ".."){
+			id = String(id);
+			if(id === "" || id === "." || id === ".."){
 				throw new Error("Invalid id");
 			}
 			// encode the id so path, query and fragment characters in it cannot escape the target

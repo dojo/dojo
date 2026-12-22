@@ -116,6 +116,17 @@ define([
 				assert.strictEqual(result, expectedCancelResult);
 				assert.isFalse(deferredCanceled);
 			})).cancel(expectedCancelResult);
+		},
+
+		'object argument with a __proto__ key does not replace the prototype of the results': function () {
+			var input = JSON.parse('{"__proto__":{"polluted":"yes"},"foo":"bar"}');
+
+			all(input).then(this.async().callback(function (results) {
+				assert.strictEqual(Object.getPrototypeOf(results), Object.prototype);
+				assert.isUndefined(results.polluted);
+				assert.deepEqual(Object.keys(results), [ 'foo' ]);
+				assert.strictEqual(results.foo, 'bar');
+			}));
 		}
 	});
 });

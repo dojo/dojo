@@ -13,6 +13,13 @@ define(["./_base/lang", "./dom", "./io-query", "./json"], function(lang, dom, io
             return;
         }
 
+        // A field named __proto__ would replace the prototype of the returned
+        // object instead of setting a property on it (with a multi-select value,
+        // the object would inherit from that array)
+        if(name === "__proto__"){
+            return;
+        }
+
         var val = obj[name];
         if(typeof val == "string"){ // inline'd type check
             obj[name] = [val, value];

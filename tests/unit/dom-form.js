@@ -83,6 +83,13 @@ define([
 					'<input id="f6_radio1" type="radio" name="radio_group" value="baz">' +
 					'<input id="f6_radio2" type="radio" name="radio_group" value="bam" checked>' +
 				'</form>' +
+				'<form id="f7" style="border: 1px solid black;">' +
+					'<input id="f7_blah" type="text" name="blah" value="blah">' +
+					'<select id="f7_proto" multiple name="__proto__">' +
+						'<option value="a" selected>a</option>' +
+						'<option value="b" selected>b</option>' +
+					'</select>' +
+				'</form>' +
 			'</div>', document.body);
 		},
 
@@ -139,6 +146,15 @@ define([
 			dom.byId('f6_checkbox1').checked = true;
 			dom.byId('f6_checkbox2').checked = false;
 			dom.byId('f6_radio2').checked = true;
+		},
+
+		'.toObject skips a field named __proto__': function () {
+			var result = domForm.toObject('f7');
+
+			assert.strictEqual(Object.getPrototypeOf(result), Object.prototype);
+			assert.isUndefined(result.length);
+			assert.deepEqual(Object.keys(result), [ 'blah' ]);
+			assert.strictEqual(result.blah, 'blah');
 		},
 
 		'.toQuery': function () {

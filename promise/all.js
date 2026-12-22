@@ -39,7 +39,10 @@ define([
 		if(object){
 			array = [];
 			for(var key in object){
-				if(Object.hasOwnProperty.call(object, key)){
+				// JSON.parse produces __proto__ as an ordinary own key; assigning it to
+				// the results object below would replace that object's prototype
+				// instead of setting a property on it
+				if(Object.hasOwnProperty.call(object, key) && key !== "__proto__"){
 					keyLookup.push(key);
 					array.push(object[key]);
 				}

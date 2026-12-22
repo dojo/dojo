@@ -88,7 +88,9 @@ define([
 
 			// Simple constructor-style "Decorate myself all over" for now
 			for(var i in kwArgs){
-				if(kwArgs.hasOwnProperty(i)){
+				// skip __proto__ (an ordinary own key in JSON.parse output), which would
+				// replace this instance's prototype and drop the RouterBase methods
+				if(kwArgs.hasOwnProperty(i) && i !== "__proto__"){
 					this[i] = kwArgs[i];
 				}
 			}

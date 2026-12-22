@@ -33,6 +33,14 @@ define([
 			hash('');
 		},
 
+		'__proto__ option does not replace the prototype': function () {
+			var instance = new RouterBase(JSON.parse('{"__proto__":{"polluted":"yes"}}'));
+
+			assert.instanceOf(instance, RouterBase);
+			assert.isFunction(instance.register);
+			assert.isUndefined(instance.polluted);
+		},
+
 		'existence': {
 			before: function () {
 				hash('', true);

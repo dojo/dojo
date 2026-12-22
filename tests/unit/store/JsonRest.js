@@ -217,6 +217,9 @@ define([
 			},
 			'rejects ids that would escape the target': function () {
 				assert.throws(function () { store._getTarget(''); });
+				assert.throws(function () { store._getTarget(new String('')); });
+				assert.throws(function () { store._getTarget(new String('.')); });
+				assert.throws(function () { store._getTarget(new String('..')); });
 				assert.throws(function () { store._getTarget('.'); });
 				assert.throws(function () { store._getTarget('..'); });
 			}

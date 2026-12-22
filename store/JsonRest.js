@@ -69,6 +69,7 @@ return declare("dojo.store.JsonRest", base, {
 		//		The identity of the requested target
 		var target = this.target;
 		if(typeof id != "undefined"){
+			id = String(id);
 			if(id === "" || id === "." || id === ".."){
 				throw new Error("Invalid id");
 			}

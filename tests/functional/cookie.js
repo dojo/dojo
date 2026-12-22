@@ -85,7 +85,7 @@ define([
 				require(['dojo/cookie'], function (cookie) {
 					var results = {};
 					try {
-						cookie('x=y; session', 'attacker');
+						cookie('x=y', 'attacker');
 						results.name = 'accepted';
 					} catch (e) {
 						results.name = 'rejected';
@@ -103,6 +103,21 @@ define([
 				assert.equal(actual.props, 'rejected');
 			});
 		},
+
+			'a cookie name containing a semicolon is rejected': function () {
+				return this.get('remote').executeAsync(function (done) {
+					require(['dojo/cookie'], function (cookie) {
+						try {
+							cookie('x; session', 'attacker');
+							done('accepted');
+						} catch (e) {
+							done('rejected');
+						}
+					});
+				}).then(function (actual) {
+					assert.equal(actual, 'rejected');
+				});
+			},
 
 		get: {
 			'an existing cookie': function () {

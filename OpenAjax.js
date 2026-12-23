@@ -37,7 +37,21 @@ if(!window["OpenAjax"]){
 		h.implExtraData = {};
 		h.libraries = libs;
 
+		// Topic segments and library prefixes are plain-object keys below.
+		// Names that resolve through Object.prototype must never be walked
+		// or assigned, or a topic such as "__proto__.x" writes into
+		// Object.prototype itself.
+		var isDangerousKey = function(key){
+			return key === "__proto__" || key === "constructor" || key === "prototype";
+		};
+		var hasOwn = function(obj, key){
+			return Object.prototype.hasOwnProperty.call(obj, key);
+		};
+
 		h.registerLibrary = function(prefix, nsURL, version, extra){
+			if(isDangerousKey(prefix)){
+				return;
+			}
 			libs[prefix] = {
 				prefix: prefix,
 				namespaceURI: nsURL,
@@ -47,6 +61,9 @@ if(!window["OpenAjax"]){
 			this.publish(ooh+"registerLibrary", libs[prefix]);
 		};
 		h.unregisterLibrary = function(prefix){
+			if(isDangerousKey(prefix) || !hasOwn(libs, prefix)){
+				return;
+			}
 			this.publish(ooh+"unregisterLibrary", libs[prefix]);
 			delete libs[prefix];
 		};
@@ -91,11 +108,15 @@ if(!window["OpenAjax"]){
 			var token = path[index];
 			if(index == path.length){
 				tree.s.push(sub);
+			}else if(isDangerousKey(token)){
+				// Refuse the subscription rather than walking into
+				// Object.prototype or the Object constructor.
+				return;
 			}else{
 				if(typeof tree.c == "undefined"){
 					tree.c = {};
 				}
-				if(typeof tree.c[token] == "undefined"){
+				if(!hasOwn(tree.c, token)){
 					tree.c[token] = { c: {}, s: [] };
 				}
 				this._subscribe(tree.c[token], path, index + 1, sub);
@@ -108,11 +129,15 @@ if(!window["OpenAjax"]){
 				if(index == path.length){
 					node = tree;
 				}else{
-					this._publish(tree.c[path[index]], path, index + 1, name, msg);
-					this._publish(tree.c["*"], path, index + 1, name, msg);
-					node = tree.c["**"];
+					if(tree.c && hasOwn(tree.c, path[index])){
+						this._publish(tree.c[path[index]], path, index + 1, name, msg);
+					}
+					if(tree.c && hasOwn(tree.c, "*")){
+						this._publish(tree.c["*"], path, index + 1, name, msg);
+					}
+					node = tree.c && hasOwn(tree.c, "**") ? tree.c["**"] : undefined;
 				}
-				if(typeof node != "undefined"){
+				if(typeof node != "undefined" && node.s){
 					var callbacks = node.s;
 					var max = callbacks.length;
 					for(var i = 0; i < max; i++){
@@ -142,9 +167,12 @@ if(!window["OpenAjax"]){
 		h._unsubscribe = function(tree, path, index, sid){
 			if(typeof tree != "undefined"){
 				if(index < path.length){
+					if(!tree.c || !hasOwn(tree.c, path[index])){
+						return;
+					}
 					var childNode = tree.c[path[index]];
 					this._unsubscribe(childNode, path, index + 1, sid);
-					if(childNode.s.length == 0){
+					if(childNode.s && childNode.s.length == 0){
 						for(var x in childNode.c)
 							return;
 						delete tree.c[path[index]];

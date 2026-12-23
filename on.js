@@ -331,7 +331,11 @@ define(["./has!dom-addeventlistener?:./aspect", "./_base/kernel", "./sniff"], fu
 			// node (or node-like), create event controller methods
 			var newEvent = args[0] = {};
 			for(var i in event){
-				newEvent[i] = event[i];
+				// skip __proto__, which would replace the new event's prototype
+				// instead of setting a property on it
+				if(i !== "__proto__"){
+					newEvent[i] = event[i];
+				}
 			}
 			newEvent.preventDefault = syntheticPreventDefault;
 			newEvent.stopPropagation = syntheticStopPropagation;

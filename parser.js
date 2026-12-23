@@ -307,6 +307,11 @@ define([
 					lcName = name.toLowerCase(),
 					value = item.value;
 
+				// A __proto__ attribute would replace the params object's
+				// prototype instead of setting a parameter on it (and hash["__proto__"]
+				// is Object.prototype, so it cannot be a switch case below)
+				if(lcName === "__proto__"){ continue; }
+
 				switch(hash[lcName] || lcName){
 				// Already processed, just ignore
 				case "data-dojo-type":
@@ -455,7 +460,7 @@ define([
 							aspects.push({ method: event, func: nf });
 						}else if(scriptType == "dojo/on"){
 							ons.push({ event: event, func: nf });
-						}else{
+						}else if(event !== "__proto__"){
 							// <script type="dojo/method" data-dojo-event="foo">
 							// TODO for 2.0: use data-dojo-method="foo" instead (also affects dijit/Declaration)
 							params[event] = nf;

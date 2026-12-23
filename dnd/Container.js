@@ -100,12 +100,16 @@ var Container = declare("dojo.dnd.Container", Evented, {
 	getItem: function(/*String*/ key){
 		// summary:
 		//		returns a data item by its key (id)
-		return this.map[key];	// Container.Item
+		// __proto__ is never a stored item; don't return the map's prototype
+		return key === "__proto__" ? undefined : this.map[key];	// Container.Item
 	},
 	setItem: function(/*String*/ key, /*Container.Item*/ data){
 		// summary:
 		//		associates a data item with its key (id)
-		this.map[key] = data;
+		// a __proto__ key would replace the map's prototype, not store an item
+		if(key !== "__proto__"){
+			this.map[key] = data;
+		}
 	},
 	delItem: function(/*String*/ key){
 		// summary:
@@ -141,6 +145,11 @@ var Container = declare("dojo.dnd.Container", Evented, {
 		//		sync up the node list with the data map
 		var map = {};
 		this.getAllNodes().forEach(function(node){
+			// a node id of __proto__ would replace the new map's prototype
+			// instead of storing the item; give such a node a generated id
+			if(node.id === "__proto__"){
+				node.id = dnd.getUniqueId();
+			}
 			if(node.id){
 				var item = this.getItem(node.id);
 				if(item){

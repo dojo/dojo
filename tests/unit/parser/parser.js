@@ -352,6 +352,21 @@ define([
 			}
 		},
 
+		'__proto__ attribute does not replace the params prototype': function () {
+			var node = domConstruct.create('div', {
+				'__proto__': "{polluted:'yes'}",
+				foo: 'bar'
+			});
+			var captured;
+			function Ctor(params) { captured = params; }
+			Ctor.prototype = { foo: 'default' };
+			parser.construct(Ctor, node, {}, {});
+			assert.strictEqual(Object.getPrototypeOf(captured), Object.prototype);
+			assert.isUndefined(captured.polluted);
+			assert.strictEqual(captured.foo, 'bar');
+			domConstruct.destroy(node);
+		},
+
 		'disabled flag': function () {
 			/* global disabledObj */
 			assert.isBoolean(disabledObj.disabled);

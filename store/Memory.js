@@ -18,6 +18,10 @@ return declare("dojo.store.Memory", base, {
 		//		This provides any configuration information that will be mixed into the store.
 		//		This should generally include the data property to provide the starting set of data.
 		for(var i in options){
+			if(i === "__proto__"){
+				// assigning __proto__ would replace the prototype of the store
+				continue;
+			}
 			this[i] = options[i];
 		}
 		this.setData(this.data || []);

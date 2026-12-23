@@ -189,6 +189,16 @@ define([
 				assert.isUndefined(item.polluted);
 			},
 
+			'setValue with a __proto__ attribute does not replace the item prototype': function () {
+				var writeStore = new ItemFileWriteStore({ data: { identifier: 'id', items: [{ id: '1', name: 'kermit' }] } });
+				var item = fetchItemByIdentity(writeStore, '1');
+
+				assert.isFalse(writeStore.setValue(item, '__proto__', { polluted: 'yes' }));
+				assert.strictEqual(Object.getPrototypeOf(item), Object.prototype);
+				assert.isUndefined(item.polluted);
+				assert.equal(writeStore.getValue(item, 'name'), 'kermit');
+			},
+
 			'an identity of __proto__ does not replace the identity lookup table': function () {
 				var json = '{"identifier":"id","items":[{"id":"__proto__","name":"kermit"},{"id":"real","name":"piggy"}]}';
 				var readStore = new ItemFileReadStore({ data: JSON.parse(json) });

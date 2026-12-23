@@ -323,6 +323,12 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 		this._assert(lang.isString(attribute));
 		this._assert(typeof newValueOrValues !== "undefined");
 
+		if(attribute === "__proto__"){
+			// assigning __proto__ would replace the prototype of the item
+			// instead of setting an attribute on it
+			return false;
+		}
+
 		// Make sure the user isn't trying to change the item's identity
 		var identifierAttribute = this._getIdentifierAttribute();
 		if(attribute == identifierAttribute){

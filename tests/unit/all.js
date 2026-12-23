@@ -13,6 +13,7 @@ define([
 	'./date',
 	'./date/locale',
 	'./date/stamp',
+	'./data/ObjectStore',
 	'./debounce',
 	'./errors/all',
 	'./fx/easing',

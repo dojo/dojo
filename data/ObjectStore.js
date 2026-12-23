@@ -333,6 +333,11 @@ return declare("dojo.data.ObjectStore", [Evented],{
 			//		sets 'attribute' on 'item' to 'value'
 			//		See dojo/data/api/Write.setValue()
 
+			if(attribute === "__proto__"){
+				// assigning __proto__ would replace the prototype of the item,
+				// and inherited properties would read back as item attributes
+				return;
+			}
 			var old = item[attribute];
 			this.changing(item);
 			item[attribute]=value;
@@ -390,6 +395,10 @@ return declare("dojo.data.ObjectStore", [Evented],{
 			}
 			var old = object instanceof Array ? [] : {};
 			for(i in object){
+				if(i === "__proto__"){
+					// copying __proto__ would replace the prototype of the snapshot
+					continue;
+				}
 				if(object.hasOwnProperty(i)){
 					old[i] = object[i];
 				}

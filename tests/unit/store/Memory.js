@@ -226,6 +226,16 @@ define([
 		},
 
 		misc: {
+			'__proto__ option does not replace the store prototype': function () {
+				var options = JSON.parse('{"__proto__":{"polluted":"yes"},' +
+					'"data":[{"id":1,"name":"one"}]}');
+				var anotherStore = new MemoryStore(options);
+
+				assert.strictEqual(anotherStore.get(1).name, 'one');
+				assert.isUndefined(anotherStore.polluted);
+				assert.isUndefined({}.polluted);
+			},
+
 			'IFRS style data': function () {
 				var anotherStore = new MemoryStore({
 					data: {

@@ -41,6 +41,18 @@ define(["./_base/kernel", "./query", "./_base/array", "./_base/lang", "./dom-cla
 		};
 	}
 
+	function substitute(template, map){
+		// summary:
+		//		Like dojo/string.substitute(), but escapes the values for HTML.
+		//		`${!name}` inserts a value that is HTML.
+		return dojo.string.substitute(template, map, function(value, key){
+			if(key.charAt(0) == "!"){
+				return lang.getObject(key.substr(1), false, map);
+			}
+			return value == null ? value : dojo.string.escape(String(value));
+		});
+	}
+
 	lang.extend(NodeList, {
 		_normalize: function(/*String||Element||Object||NodeList*/content, /*DOMNode?*/refNode){
 			// summary:
@@ -48,7 +60,8 @@ define(["./_base/kernel", "./query", "./_base/array", "./_base/lang", "./dom-cla
 			// description:
 			//		If content is an object, it can have special properties "template" and
 			//		"parse". If "template" is defined, then the template value is run through
-			//		dojo/string.substitute (if dojo/string.substitute() has been required elsewhere),
+			//		dojo/string.substitute (if dojo/string.substitute() has been required elsewhere)
+			//		with the values escaped for HTML, unless they are written as `${!name}`,
 			//		or if templateFunc is a function on the content, that function will be used to
 			//		transform the template into a final string to be used for for passing to dojo/dom-construct.toDom().
 			//		If content.parse is true, then it is remembered for later, for when the content
@@ -65,7 +78,7 @@ define(["./_base/kernel", "./query", "./_base/array", "./_base/lang", "./dom-cla
 
 			//Do we have an object that needs to be run through a template?
 			if(typeof content.template == "string"){
-				var templateFunc = content.templateFunc || (dojo.string && dojo.string.substitute);
+				var templateFunc = content.templateFunc || (dojo.string && substitute);
 				content = templateFunc ? templateFunc(content.template, content) : content;
 			}
 
@@ -464,11 +477,12 @@ define(["./_base/kernel", "./query", "./_base/array", "./_base/lang", "./dom-cla
 			//		element. Only the DOM nodes are cloned, no event handlers. If it is an Object,
 			//		it should be an object with at "template" String property that has the HTML string
 			//		to insert. If dojo.string has already been dojo.required, then dojo.string.substitute
-			//		will be used on the "template" to generate the final HTML string. Other allowed
+			//		will be used on the "template" to generate the final HTML string. The values are
+			//		escaped, unless they are written as `${!name}`. Other allowed
 			//		properties on the object are: "parse" if the HTML
 			//		string should be parsed for widgets (dojo.require("dojo.parser") to get that
 			//		option to work), and "templateFunc" if a template function besides dojo.string.substitute
-			//		should be used to transform the "template".
+			//		should be used to transform the "template". That function has to escape the values itself.
 			// position:
 			//		can be one of:
 			//

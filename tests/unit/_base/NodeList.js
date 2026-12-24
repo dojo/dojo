@@ -11,7 +11,7 @@ define([
     '../../../string',
     '../../../parser',
     '../../../_base/array'
-], function (registerSuite, assert, sinon, NodeList, dojo, query, on, domConstruct, domAttr) {
+], function (registerSuite, assert, sinon, NodeList, dojo, query, on, domConstruct, domAttr, string) {
     registerSuite({
         name: 'dojo/_base/NodeList',
 
@@ -705,6 +705,29 @@ define([
                     templs.orphan();
                 },
 
+                "addContent escapes template values": function () {
+                    var name = 'Tom & "Jerry" <tom@example.com>',
+                        list = document.createElement("ul");
+
+                    query(list).addContent({ template: '<li title="${name}">${name}</li>', name: name });
+
+                    assert.equal(list.firstChild.title, name);
+                    assert.equal(list.firstChild.innerHTML, 'Tom &amp; "Jerry" &lt;tom@example.com&gt;');
+                },
+                "addContent inserts ${!name} as HTML": function () {
+                    var list = document.createElement("ul");
+
+                    query(list).addContent({ template: "<li>${!name}</li>", name: "<b>Tom</b>" });
+
+                    assert.equal(list.firstChild.innerHTML, "<b>Tom</b>");
+                },
+                "addContent doesn't escape with a templateFunc": function () {
+                    var list = document.createElement("ul");
+
+                    query(list).addContent({ template: "<li>${name}</li>", templateFunc: string.substitute, name: "<b>Tom</b>" });
+
+                    assert.equal(list.firstChild.innerHTML, "<b>Tom</b>");
+                },
 
                 "on": function () {
                     var ctr = 0;

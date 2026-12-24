@@ -57,6 +57,9 @@ define([
 		// API discrepency: calling with only a node returns the whole object. $.data throws
 		if(arguments.length == 1){ return dataCache[pid]; }
 		if(typeof key == "string"){
+			// a __proto__ key would replace the cache entry's prototype on set
+			// and read back as a forged value on get; ignore it
+			if(key === "__proto__"){ return r; }
 			// either getter or setter, based on `value` presence
 			if(arguments.length > 2){
 				dataCache[pid][key] = value;

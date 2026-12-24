@@ -64,6 +64,15 @@ define([
 				assert.strictEqual(listenerCallCount, 2);
 			},
 
+			'on.emit with a __proto__ event key does not replace the event prototype': function () {
+				var actualEvent;
+				on(target, testEventName, function (event) { actualEvent = event; });
+				on.emit(target, testEventName,
+					JSON.parse('{"__proto__":{"polluted":"yes"},"value":"foo"}'));
+				assert.isUndefined(actualEvent.polluted);
+				assert.strictEqual(actualEvent.value, 'foo');
+			},
+
 			'.emit return value': function () {
 				// NOTE: Uncancelable events are treated inconsistently.
 				// The return value depends on whether the browser DOM offers

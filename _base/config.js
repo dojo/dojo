@@ -188,7 +188,11 @@ return {
 		// must be the dojo loader; take a shallow copy of require.rawConfig
 		var src = require.rawConfig, p;
 		for(p in src){
-			result[p] = src[p];
+			// skip __proto__ (an ordinary own key in JSON.parse output), which would
+			// replace the config object's prototype instead of setting a property
+			if(p !== "__proto__"){
+				result[p] = src[p];
+			}
 		}
 	}else{
 		var adviseHas = function(featureSet, prefix, booting){

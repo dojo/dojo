@@ -24,6 +24,17 @@ define([
 			}));
 		},
 
+		'__proto__ config key does not replace loader prototypes': function () {
+			window.require(JSON.parse('{"__proto__":{"polluted":"yes"},' +
+				'"map":{"__proto__":{"polluted":"yes"}},' +
+				'"paths":{"__proto__":{"polluted":"yes"}},"normalKey":"ok"}'));
+			assert.isUndefined(window.require.rawConfig.polluted);
+			assert.isUndefined(window.require.map.polluted);
+			assert.isUndefined(window.require.paths.polluted);
+			assert.strictEqual(window.require.rawConfig.normalKey, 'ok');
+			assert.isUndefined({}.polluted);
+		},
+
 		'multiple legacy module': function () {
 			var dfd = this.async();
 			require(['../../../require!./support/testModB,./support/testModC'], dfd.callback(function () {

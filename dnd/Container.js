@@ -100,12 +100,14 @@ var Container = declare("dojo.dnd.Container", Evented, {
 	getItem: function(/*String*/ key){
 		// summary:
 		//		returns a data item by its key (id)
+
 		// __proto__ is never a stored item; don't return the map's prototype
 		return key === "__proto__" ? undefined : this.map[key];	// Container.Item
 	},
 	setItem: function(/*String*/ key, /*Container.Item*/ data){
 		// summary:
 		//		associates a data item with its key (id)
+
 		// a __proto__ key would replace the map's prototype, not store an item
 		if(key !== "__proto__"){
 			this.map[key] = data;

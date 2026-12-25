@@ -29,6 +29,13 @@ define([
                     assert.equal(result.nodeName.toLowerCase(), "div");
 
                 },
+                "toDom with Object.prototype tag name": function () {
+                    var result = domConstruct.toDom("<toString>hi</toString>");
+                    assert.equal(result.nodeName.toLowerCase(), "tostring");
+                    assert.equal(result.innerHTML, "hi");
+                    var result2 = domConstruct.toDom("<constructor>hi</constructor>");
+                    assert.equal(result2.nodeName.toLowerCase(), "constructor");
+                },
                 "returns expected result when tree requested": function () {
                     //arrange
                     var parent = document.createElement("div"),

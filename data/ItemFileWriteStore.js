@@ -349,7 +349,7 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 			// have a record of the original state.
 			var copyOfItemState = {};
 			for(var key in item){
-				if(key === "__proto__"){
+				if(key === "__proto__" || !Object.prototype.hasOwnProperty.call(item, key)){
 					// copying __proto__ would replace the prototype of the snapshot, and
 					// revert() would then read the properties of that prototype back as
 					// attributes of the item
@@ -634,6 +634,11 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 			if(item !== null){
 				var serializableItem = {};
 				for(var key in item){
+					if(key === "__proto__"){
+						// assigning __proto__ would replace the prototype of
+						// serializableItem instead of serializing the attribute
+						continue;
+					}
 					if(key !== this._storeRefPropName && key !== this._itemNumPropName && key !== this._reverseRefMap && key !== this._rootItemPropName){
 						var valueArray = this.getValues(item, key);
 						if(valueArray.length == 1){

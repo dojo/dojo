@@ -157,7 +157,7 @@ return declare("dojo.rpc.RpcService", null, {
 
 		if(object.methods){
 			array.forEach(object.methods, function(m){
-				if(m && m.name){
+				if(m && typeof m.name === "string" && m.name && m.name !== "__proto__" && m.name !== "constructor" && m.name !== "prototype" && !(m.name in this)){
 					this[m.name] = this.generateMethod(	m.name,
 										m.parameters,
 										m.url||m.serviceUrl||m.serviceURL);

@@ -238,14 +238,14 @@ define(["./_base/kernel", "require", "./_base/config", "./aspect", "./_base/lang
 		setTimeout(lang.hitch(this,this.pollLocation), _pollFrequency);
 	}
 	domReady(function(){
-		if("onhashchange" in dojo.global && (!has("ie") || (has("ie") >= 8 && document.compatMode != "BackCompat"))){	//need this IE browser test because "onhashchange" exists in IE8 in IE7 mode
+		if("onhashchange" in dojo.global && (!has("ie") || document.compatMode != "BackCompat")){	//need this IE browser test because "onhashchange" exists in IE8 in quirks mode
 			_connect = aspect.after(dojo.global,"onhashchange",_dispatchEvent, true);
 		}else{
 			if(document.addEventListener){ // Non-IE
 				_recentHash = _getHash();
 				setInterval(_pollLocation, _pollFrequency); //Poll the window location for changes
-			}else if(document.attachEvent){ // IE7-
-				//Use hidden iframe in versions of IE that don't have onhashchange event
+			}else if(document.attachEvent){ // IE in quirks mode
+				//Use hidden iframe in IE modes that don't have onhashchange event
 				_ieUriMonitor = new IEUriMonitor();
 			}
 			// else non-supported browser, do nothing.

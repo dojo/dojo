@@ -468,15 +468,10 @@ define(["./sniff", "./_base/window","./dom", "./dom-style"],
 		// will offset to right when there is a horizontal scrollbar.
 
 		doc = doc || win.doc;
-		var ie = has("ie");
-		if(ie && !geom.isBodyLtr(doc)){
+		if(has("ie") && !geom.isBodyLtr(doc)){
 			var qk = has("quirks"),
-				de = qk ? win.body(doc) : doc.documentElement,
-				pwin = win.global;	// TODO: use winUtils.get(doc) after resolving circular dependency b/w dom-geometry.js and dojo/window.js
-			if(ie == 6 && !qk && pwin.frameElement && de.scrollHeight > de.clientHeight){
-				scrollLeft += de.clientLeft; // workaround ie6+strict+rtl+iframe+vertical-scrollbar bug where clientWidth is too small by clientLeft pixels
-			}
-			return (ie < 8 || qk) ? (scrollLeft + de.clientWidth - de.scrollWidth) : -scrollLeft; // Integer
+				de = qk ? win.body(doc) : doc.documentElement;
+			return qk ? (scrollLeft + de.clientWidth - de.scrollWidth) : -scrollLeft; // Integer
 		}
 		return scrollLeft; // Integer
 	};

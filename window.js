@@ -38,7 +38,7 @@ define(["./_base/lang", "./sniff", "./_base/window", "./dom", "./dom-geometry", 
 	});
 
 	has.add("position-fixed-support", function(win, doc){
-		// IE6, IE7+quirks, and some older mobile browsers don't support position:fixed
+		// some older mobile browsers don't support position:fixed
 		var	body = baseWindow.body(doc),
 			outer = domConstruct.create('span', {
 				style: {visibility:'hidden', position:'fixed', left:'1px', top:'1px'}
@@ -146,9 +146,7 @@ define(["./_base/lang", "./sniff", "./_base/window", "./dom", "./dom-geometry", 
 					nodePos = pos || geom.position(node),
 					el = node.parentNode,
 					isFixed = function(el){
-						return (isIE <= 6 || (isIE == 7 && backCompat))
-							? false
-							: (has("position-fixed-support") && (style.get(el, 'position').toLowerCase() == "fixed"));
+						return has("position-fixed-support") && (style.get(el, 'position').toLowerCase() == "fixed");
 					},
 					self = this,
 					scrollElementBy = function(el, x, y){

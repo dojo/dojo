@@ -5,14 +5,6 @@ define(["./sniff", "./_base/window", "./_base/kernel"],
 
 	// FIXME: need to add unit tests for all the semi-public methods
 
-	if(has("ie") <= 7){
-		try{
-			document.execCommand("BackgroundImageCache", false, true);
-		}catch(e){
-			// sane browsers don't have cache "issues"
-		}
-	}
-
 	// =============================
 	// DOM Functions
 	// =============================

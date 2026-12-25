@@ -214,14 +214,12 @@ define([
 
 							xdomainLog.push(16, dojo.getObject('dojo.tests._base.loader.xdomain.local1') === undefined);
 
-							if (dojo.isIE !== 6) {
-								try {
-									require('dojo/tests/_base/loader/xdomain/local1');
-									xdomainLog.push(19, false);
-								}
-								catch (e) {
-									xdomainLog.push(19, true);
-								}
+							try {
+								require('dojo/tests/_base/loader/xdomain/local1');
+								xdomainLog.push(19, false);
+							}
+							catch (e) {
+								xdomainLog.push(19, true);
 							}
 						}
 
@@ -229,14 +227,12 @@ define([
 						xdomainLog.push(15, (dojo.cookie === undefined));
 						xdomainLog.push(17, dojo.getObject('dojo.tests._base.loader.xdomain.local3') === undefined);
 
-						if (dojo.isIE !== 6) {
-							try {
-								require('dojo/tests/_base/loader/xdomain/local3');
-								xdomainLog.push(18, false);
-							}
-							catch (e) {
-								xdomainLog.push(18, true);
-							}
+						try {
+							require('dojo/tests/_base/loader/xdomain/local3');
+							xdomainLog.push(18, false);
+						}
+						catch (e) {
+							xdomainLog.push(18, true);
 						}
 
 						ready(function () {

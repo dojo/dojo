@@ -120,7 +120,11 @@
 
 		mix = function(dest, src){
 			for(var p in src){
-				dest[p] = src[p];
+
+				// a __proto__ key would replace dest's prototype, not copy a value
+				if(p !== "__proto__"){
+					dest[p] = src[p];
+				}
 			}
 			return dest;
 		},
@@ -165,7 +169,9 @@
 	}
 
 	has.add = function(name, test, now, force){
-		(hasCache[name]===undefined || force) && (hasCache[name] = test);
+
+		// a __proto__ name would replace hasCache's prototype, not add a test
+		name !== "__proto__" && (hasCache[name]===undefined || force) && (hasCache[name] = test);
 		return now && has(name);
 	};
 
@@ -574,7 +580,9 @@
 				packageInfo.location = packageInfo.location ? packageInfo.location : name;
 
 				// packageMap is deprecated in favor of AMD map
-				if(packageInfo.packageMap){
+
+				// a __proto__ package name would replace the map/packs prototypes
+				if(packageInfo.packageMap && name !== "__proto__"){
 					map[name] = packageInfo.packageMap;
 				}
 
@@ -583,7 +591,9 @@
 				}
 
 				// now that we've got a fully-resolved package object, push it into the configuration
-				packs[name] = packageInfo;
+				if(name !== "__proto__"){
+					packs[name] = packageInfo;
+				}
 			},
 
 			delayedModuleConfig
@@ -618,7 +628,11 @@
 					}
 					if(config[p]!==hasCache){
 						// accumulate raw config info for client apps which can use this to pass their own config
-						req.rawConfig[p] = config[p];
+
+						// a __proto__ key would replace rawConfig's prototype, not store a value
+						if(p !== "__proto__"){
+							req.rawConfig[p] = config[p];
+						}
 						p!="has" && has.add("config-"+p, config[p], 0, booting);
 					}
 				}

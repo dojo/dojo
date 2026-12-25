@@ -218,7 +218,7 @@ if(!has("dom-matches-selector")){
 		}
 		return function(node, selector, root){
 			// this returns true or false based on if the node matches the selector (optionally within the given root)
-			var matcher = cache[selector]; // check to see if we have created a matcher function for the given selector
+			var matcher = Object.prototype.hasOwnProperty.call(cache, selector) ? cache[selector] : undefined; // check to see if we have created a matcher function for the given selector
 			if(!matcher){
 				// create a matcher function for the given selector
 				// parse the selectors
@@ -239,7 +239,7 @@ if(!has("dom-matches-selector")){
 				if(!matcher){
 					return true;
 				}
-				cache[selector] = matcher;
+				if(selector !== "__proto__"){ cache[selector] = matcher; }
 			}
 			// now run the matcher function on the node
 			return matcher(node, root);

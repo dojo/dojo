@@ -4,9 +4,10 @@ define([
 	'intern/chai!assert',
 	'../../rpc/JsonService',
 	'../../rpc/JsonpService',
+	'../../rpc/RpcService',
 	'../../_base/array',
 	'dojo/_base/array'
-], function (require, registerSuite, assert, JsonService, JsonpService, array1, array2) {
+], function (require, registerSuite, assert, JsonService, JsonpService, RpcService, array1, array2) {
 	assert.notStrictEqual(array1, array2);
 	registerSuite({
 		name: 'dojo/rpc',
@@ -51,6 +52,16 @@ define([
 				var svc = new JsonService({ smdStr: '{objectName: "testClass", methods: []}' });
 				assert.strictEqual(svc.smd.objectName, 'testClass');
 			}
+		},
+
+		'RpcService processSmd skips __proto__ method': function () {
+			var svc = new RpcService();
+			svc.processSmd({ methods: [
+				{ name: '__proto__', parameters: [] },
+				{ name: 'ok', parameters: [] }
+			] });
+			assert.isFunction(svc.processSmd);
+			assert.isFunction(svc.ok);
 		},
 
 		'JsonpService': function () {

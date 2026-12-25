@@ -151,7 +151,7 @@ var ItemFileReadStore = declare("dojo.data.ItemFileReadStore", [Evented],{
 		this._assertIsItem(item);
 		this._assertIsAttribute(attribute);
 		// Clone it before returning.  refs: #10474
-		return (item[attribute] || []).slice(0); // Array
+		return Object.prototype.hasOwnProperty.call(item, attribute) ? (item[attribute] || []).slice(0) : []; // Array
 	},
 
 	getAttributes: function(/* dojo/data/api/Item */ item){
@@ -174,7 +174,7 @@ var ItemFileReadStore = declare("dojo.data.ItemFileReadStore", [Evented],{
 		//		See dojo/data/api/Read.hasAttribute()
 		this._assertIsItem(item);
 		this._assertIsAttribute(attribute);
-		return (attribute in item);
+		return Object.prototype.hasOwnProperty.call(item, attribute);
 	},
 
 	containsValue: function(/* dojo/data/api/Item */ item,
@@ -280,6 +280,11 @@ var ItemFileReadStore = declare("dojo.data.ItemFileReadStore", [Evented],{
 			//same value for each item examined.  Much more efficient.
 			var regexpList = {};
 			for(key in requestArgs.query){
+				if(!Object.prototype.hasOwnProperty.call(requestArgs.query, key) || key === "__proto__"){
+					// assigning __proto__ would replace the prototype of
+					// regexpList; the constraint itself is still checked below
+					continue;
+				}
 				value = requestArgs.query[key];
 				if(typeof value === "string"){
 					regexpList[key] = filterUtil.patternToRegExp(value, ignoreCase);
@@ -294,8 +299,12 @@ var ItemFileReadStore = declare("dojo.data.ItemFileReadStore", [Evented],{
 					match = false;
 				}else{
 					for(key in requestArgs.query){
+						if(!Object.prototype.hasOwnProperty.call(requestArgs.query, key)){
+							continue;
+						}
 						value = requestArgs.query[key];
-						if(!this._containsValue(candidateItem, key, value, regexpList[key])){
+						if(!this._containsValue(candidateItem, key, value,
+								Object.prototype.hasOwnProperty.call(regexpList, key) ? regexpList[key] : undefined)){
 							match = false;
 						}
 					}

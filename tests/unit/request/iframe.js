@@ -49,6 +49,33 @@ define([
 			});
 		},
 
+		'.create escapes attribute values': function () {
+			var frame = iframe.create('x" onload="evil()', null, 'a"b');
+			try {
+				assert.strictEqual(frame.id, 'x" onload="evil()');
+				assert.isFalse(frame.hasAttribute('onload'));
+			} finally {
+				domConstruct.destroy(frame);
+				try { delete window['x" onload="evil()']; } catch (e) {}
+			}
+		},
+
+		'.get with quoted query key does not overwrite form input': function () {
+			var def = this.async();
+			var csrf = domConstruct.create('input', {
+				type: 'hidden', name: 'csrf', value: 'keep'
+			}, form);
+			iframe.get("/__services/request/iframe?a%27%5D%2Cinput%5Bname%3D%27csrf=pwned", {
+				form: 'contentArrayTest',
+				preventCache: true
+			}).response.then(
+				def.callback(function () {
+					assert.strictEqual(csrf.value, 'keep');
+				}),
+				def.reject
+			);
+		},
+
 		'.get text': function () {
 			var def = this.async();
 

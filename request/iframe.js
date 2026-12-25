@@ -91,10 +91,15 @@ define([
 			uri = (has('config-dojoBlankHtmlUrl')||require.toUrl('dojo/resources/blank.html'));
 		}
 
-		var frame = domConstruct.toDom(
-			'<iframe id="'+name+'" name="'+name+'" src="'+uri+'"'+
-			(lang.isString(onloadstr) ? ' onload="'+onloadstr+'"' : '')+
-			' style="position: absolute; left: 1px; top: 1px; height: 1px; width: 1px; visibility: hidden">');
+		var frame = domConstruct.create('iframe', {
+			id: name,
+			name: name,
+			src: uri,
+			style: 'position: absolute; left: 1px; top: 1px; height: 1px; width: 1px; visibility: hidden'
+		});
+		if(lang.isString(onloadstr)){
+			frame.setAttribute('onload', onloadstr);
+		}
 		if(onloadfn){
 			on(frame, 'load', onloadfn);
 		}
@@ -224,10 +229,13 @@ define([
 							// Explicitly search for nodes in the dom tree
 							// using formNode[x] may access attributes of the
 							// form node itself, e.g. formNode['action']
-							var n = query("input[name='"+x+"']", formNode);
+							// Match by exact name property; interpolating x into a
+							// selector would let quotes in x change the selector
+							var n = query('input', formNode).filter(function(node){
+								return node.name === x;
+							});
 
-							// Not found if indexOf == -1
-							if(n.indexOf() == -1){
+							if(n.length === 0){
 								createInput(x, val);
 							}else{
 								n.val(val);

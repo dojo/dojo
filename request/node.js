@@ -97,7 +97,8 @@ define([
 						message: 'http response code ' +  response.status,
 						response: response
 					});
-				};
+					return;
+				}
 				try{
 					handlers(response);
 					def.resolve(response);

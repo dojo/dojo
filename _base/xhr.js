@@ -75,12 +75,7 @@ define([
 		"json": function(xhr){
 			// summary:
 			//		A contentHandler which returns a JavaScript object created from the response data
-			var text = xhr.responseText || null;
-			if(text && has("csp-restrictions")){
-				// dojo/json5 does not evaluate expressions, so drop the {}&& prefix here
-				text = text.replace(/^\s*\{\}\s*&&/, "");
-			}
-			return json.fromJson(text);
+			return json.fromJson(xhr.responseText || null);
 		},
 		"json-comment-filtered": function(xhr){
 			// summary:

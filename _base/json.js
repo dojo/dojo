@@ -18,7 +18,8 @@ dojo.fromJson = function(/*String*/ js){
 	//		delegates to eval(), so the content passed to this method must come
 	//		from a trusted source.
 	//		The exception is has("csp-restrictions"): with it set, the string is parsed with
-	//		dojo/json5 instead and eval() is not used, so anything that is not JSON5 throws.
+	//		dojo/json5 instead and eval() is not used, so anything that is not JSON5 throws. A `{}&&`
+	//		prefix, which servers add against JavaScript hijacking, is skipped.
 	//		It is recommend that you use dojo/json's parse function for an
 	//		implementation uses the (faster) native JSON parse when available.
 	// js:
@@ -26,7 +27,7 @@ dojo.fromJson = function(/*String*/ js){
 	//		`'{ "foo": [ "bar", 1, { "baz": "thud" } ] }'`
 
 	if(json5){
-		return json5.parse(js); // Object
+		return json5.parse(String(js).replace(/^\s*\{\}\s*&&/, "")); // Object
 	}
 	return eval("(" + js + ")"); // Object
 };

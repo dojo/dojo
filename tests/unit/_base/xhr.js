@@ -53,6 +53,65 @@ define([
 			assert.isNull(dojo._contentHandlers.json({ responseText: '' }));
 		},
 
+		'json content handler with relaxed JSON': function () {
+			assert.deepEqual(
+				dojo._contentHandlers.json({
+					responseText: '{ identifier: \'id\', /* c */ "items": [ { id: 1, }, ] }'
+				}),
+				{ identifier: 'id', items: [ { id: 1 } ] }
+			);
+		},
+
+		'json content handlers do not run the response': function () {
+			var expression = '[ (dojoTestRan = true) ]';
+
+			function check(name, responseText) {
+				dojo.global.dojoTestRan = false;
+				assert.throws(function () {
+					dojo._contentHandlers[name]({ responseText: responseText });
+				}, SyntaxError);
+				assert.isFalse(dojo.global.dojoTestRan, name + ' ran ' + responseText);
+			}
+
+			try {
+				check('json', expression);
+				check('json', '{}&&' + expression);
+				check('json-comment-optional', expression);
+				check('json-comment-optional', '/*' + expression + '*/');
+				check('json-comment-filtered', '/*' + expression + '*/');
+			}
+			finally {
+				dojo.global.dojoTestRan = undefined;
+			}
+		},
+
+		'json content handler reads __proto__ as data': function () {
+			var object = dojo._contentHandlers.json({
+				responseText: '{ "id": 1, "__proto__": { "admin": true } }'
+			});
+
+			assert.strictEqual(object.id, 1);
+			assert.isUndefined(object.admin);
+		},
+
+		'json content handlers use a replaced dojo.fromJson': function () {
+			var fromJson = dojo.fromJson;
+
+			dojo.fromJson = function (text) {
+				return 'replaced: ' + text;
+			};
+			try {
+				assert.strictEqual(dojo._contentHandlers.json({ responseText: '[1]' }), 'replaced: [1]');
+				assert.strictEqual(
+					dojo._contentHandlers['json-comment-optional']({ responseText: '/*[1]*/' }),
+					'replaced: [1]'
+				);
+			}
+			finally {
+				dojo.fromJson = fromJson;
+			}
+		},
+
 		'json-comment-filtered handler': function () {
 			var object = {
 				foo: 'bar',

@@ -1,4 +1,4 @@
-define(["./kernel", "../json", "../has!csp-restrictions?../json5"], function(dojo, json, json5){
+define(["./kernel", "../has", "../json", "../json5"], function(dojo, has, json, json5){
 
 // module:
 //		dojo/_base/json
@@ -10,7 +10,7 @@ return {
 };
 =====*/
 
-dojo.fromJson = function(/*String*/ js){
+var fromJson = dojo.fromJson = function(/*String*/ js){
 	// summary:
 	//		Parses a JavaScript expression and returns a JavaScript value.
 	// description:
@@ -25,10 +25,31 @@ dojo.fromJson = function(/*String*/ js){
 	//		a string literal of a JavaScript expression, for instance:
 	//		`'{ "foo": [ "bar", 1, { "baz": "thud" } ] }'`
 
-	if(json5){
+	if(has("csp-restrictions")){
 		return json5.parse(js); // Object
 	}
 	return eval("(" + js + ")"); // Object
+};
+
+dojo._parseJson = function(/*String*/ text){
+	// summary:
+	//		Parses the text of a response as data. Unlike dojo.fromJson() it does not evaluate it.
+	// description:
+	//		Accepts JSON and what dojo/json5 can read, such as unquoted keys, single quotes and
+	//		comments, after an optional {}&& prefix. Throws a SyntaxError for anything else.
+	//		If the application has replaced dojo.fromJson(), its function is used instead.
+	// tags:
+	//		private
+
+	if(dojo.fromJson !== fromJson){
+		return dojo.fromJson(text);
+	}
+	text = String(text).replace(/^\s*\{\}\s*&&/, "");
+	try{
+		return JSON.parse(text);
+	}catch(e){
+		return json5.parse(text);
+	}
 };
 
 /*=====

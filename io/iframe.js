@@ -124,7 +124,7 @@ var iframe = lang.delegate(_iframe, {
 					}else{
 						value = rDfd.response.text;
 						if(handleAs === "json"){
-							value = json.fromJson(value);
+							value = json._parseJson(value);
 						}else if(handleAs === "javascript"){
 							value = kernel.eval(value);
 						}

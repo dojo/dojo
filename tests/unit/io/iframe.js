@@ -1,4 +1,5 @@
 define([
+	'require',
 	'intern!object',
 	'intern/chai!assert',
 	'../../../io/iframe',
@@ -7,7 +8,7 @@ define([
 	'dojo/dom',
 	'dojo/dom-construct',
 	'dojo/domReady!'
-], function (registerSuite, assert, iframe, kernel, topic, dom, domConstruct) {
+], function (require, registerSuite, assert, iframe, kernel, topic, dom, domConstruct) {
 	var sandbox;
 	function form(method, test) {
 		return {
@@ -43,6 +44,24 @@ define([
 					});
 
 				fdfd.addErrback(dfd.reject);
+			},
+
+			'JSON response is not run': function () {
+				var dfd = this.async();
+
+				kernel.global.dojoTestRan = false;
+				iframe.send({
+					url: require.toUrl('./support/expression.html'),
+					method: 'GET',
+					timeout: 5000,
+					handleAs: 'json',
+					handle: dfd.callback(function (response) {
+						var ran = kernel.global.dojoTestRan;
+						kernel.global.dojoTestRan = undefined;
+						assert.instanceOf(response, SyntaxError);
+						assert.isFalse(ran);
+					})
+				});
 			},
 
 			'JSON with form': form('GET', function () {

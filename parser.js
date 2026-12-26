@@ -270,7 +270,8 @@ define([
 					return a.specified;
 				});
 			}else{
-				// Special path for IE6-7, avoid (sometimes >100) bogus entries in node.attributes
+				// Special path for IE quirks mode (which emulates the legacy IE6-7 attributes collection),
+				// avoid (sometimes >100) bogus entries in node.attributes
 				var clone = /^input$|^img$/i.test(node.nodeName) ? node : node.cloneNode(false),
 					attrs = clone.outerHTML.replace(/=[^\s"']+|="[^"]*"|='[^']*'/g, "").replace(/^\s*<[a-zA-Z0-9]*\s*/, "").replace(/\s*>.*$/, "");
 

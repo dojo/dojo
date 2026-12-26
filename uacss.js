@@ -10,7 +10,7 @@ define(["./dom-geometry", "./_base/lang", "./domReady", "./sniff", "./_base/wind
 		//		Applies pre-set CSS classes to the top-level HTML node, based on:
 		//
 		//		- browser (ex: dj_ie)
-		//		- browser version (ex: dj_ie6)
+		//		- browser version (ex: dj_ie8)
 		//		- box model (ex: dj_contentBox)
 		//		- text direction (ex: dijitRtl)
 		//

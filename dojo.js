@@ -1887,7 +1887,7 @@
 			if(has("dojo-amd-factory-scan") && args[1]===defaultDeps){
 				args[2].toString()
 					.replace(/(\/\*([\s\S]*?)\*\/|\/\/(.*)$)/mg, "")
-					.replace(/require\(["']([\w\!\-_\.\/]+)["']\)/g, function(match, dep){
+					.replace(/(?:\.{3}|[^.])require\(["']([\w\!\-_\.\/]+)["']\)/g, function(match, dep){
 					args[1].push(dep);
 				});
 			}

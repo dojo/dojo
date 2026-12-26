@@ -12,6 +12,7 @@ define([
     var attr = "data-dojo-test-attribute";
     var value = "the value";
     var node;
+    var hasCspRestrictions;
     var nodeIdIndex = 1;
 
     function generateId() {
@@ -295,6 +296,112 @@ define([
                 assert.equal(setValue, styles,
                     "when the attribute is 'style' and a dictionary is set, then it is set properly");
                 domStyle.set = origDomStyle;
+            },
+
+            "csp-restrictions": {
+                setup: function () {
+                    // force (the last argument), because has.add() otherwise keeps a value that is already set
+                    hasCspRestrictions = has("csp-restrictions");
+                    has.add("csp-restrictions", true, false, true);
+                },
+
+                teardown: function () {
+                    // put back the value from before setup
+                    has.add("csp-restrictions", hasCspRestrictions, false, true);
+                },
+
+                "node + 'style' + string": function () {
+                    //arrange
+                    var attributesSet = [];
+                    node.setAttribute = function (name) {
+                        attributesSet.push(name);
+                    };
+
+                    //act
+                    var result = domAttr.set(node, "style", "color: black; width: 10px;");
+
+                    //assert
+                    assert.strictEqual(result, node);
+                    assert.deepEqual(attributesSet, [],
+                        "setAttribute() is not used for the style, because a strict style-src would ignore it");
+                    assert.equal(node.style.color, "black");
+                    assert.equal(node.style.width, "10px");
+                },
+
+                "node + dictionary with a 'style' string": function () {
+                    //arrange
+                    var attributesSet = [];
+                    node.setAttribute = function (name) {
+                        attributesSet.push(name);
+                    };
+
+                    //act
+                    domAttr.set(node, { style: "width: 10px;", title: "a title" });
+
+                    //assert
+                    assert.deepEqual(attributesSet, [ "title" ],
+                        "only the other attribute is set with setAttribute()");
+                    assert.equal(node.style.width, "10px");
+                },
+
+                "node + 'style' + string replaces the earlier style": function () {
+                    //arrange
+                    node.style.height = "5px";
+
+                    //act
+                    domAttr.set(node, "style", "width: 10px;");
+
+                    //assert
+                    assert.equal(node.style.height, "", "as when the attribute is set");
+                    assert.equal(node.style.width, "10px");
+                },
+
+                "form with a control named 'style'": function () {
+                    //arrange
+                    var form = domConstruct.toDom("<form><input name='style'></form>");
+
+                    //act
+                    domAttr.set(form, "style", "width: 10px;");
+
+                    //assert
+                    assert.equal(form.getAttribute("style"), "width: 10px;",
+                        "form.style is the control here, so the attribute is set");
+                    assert.strictEqual(form.getElementsByTagName("input")[0].cssText, undefined);
+                },
+
+                "not without csp-restrictions": function () {
+                    //arrange
+                    var text = "width:10px; not-a-css-property: 1";
+                    has.add("csp-restrictions", false, false, true);
+
+                    //act
+                    try {
+                        domAttr.set(node, "style", text);
+                    } finally {
+                        has.add("csp-restrictions", true, false, true);
+                    }
+
+                    //assert
+                    assert.equal(node.getAttribute("style"), text, "the attribute is set, with the text as given");
+                },
+
+                "node without a style property": function () {
+                    //arrange
+                    if (typeof DOMParser == "undefined") {
+                        this.skip("no DOMParser");
+                    }
+                    var xmlNode = new DOMParser().parseFromString("<a/>", "text/xml").documentElement;
+                    if (xmlNode.style) {
+                        this.skip("XML elements have a style property");
+                    }
+
+                    //act
+                    domAttr.set(xmlNode, "style", "width: 10px;");
+
+                    //assert
+                    assert.equal(xmlNode.getAttribute("style"), "width: 10px;",
+                        "a node with no CSS object model gets the attribute");
+                }
             }
         },
 

@@ -111,6 +111,28 @@ define([
 				});
 		},
 
+		'a style given as a string': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						var domAttr = require('dojo/dom-attr');
+						var domConstruct = require('dojo/dom-construct');
+						var created = domConstruct.create('div', { style: 'position: absolute; width: 10px;' },
+							document.body);
+						var node = domConstruct.create('div', null, document.body);
+						domAttr.set(node, 'style', 'position: absolute; width: 20px;');
+						var widths = [ created.offsetWidth, node.offsetWidth ];
+						domConstruct.destroy(created);
+						domConstruct.destroy(node);
+						return widths;
+					}, done);
+				})
+				.then(function (result) {
+					// the page's policy makes the browser ignore style attributes
+					assert.deepEqual(result, { value: [ 10, 20 ] });
+				});
+		},
+
 		'dojo/request/script checkString': function () {
 			return this.get('remote')
 				.executeAsync(function (done) {

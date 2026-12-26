@@ -1,4 +1,5 @@
 define([
+	'./factoryScan',
 	'./undefPlugin'
 ], function () {
 });

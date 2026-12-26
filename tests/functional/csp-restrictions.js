@@ -150,6 +150,51 @@ define([
 				.then(function (result) {
 					assert.deepEqual(result, { value: 'iframe succeeded' });
 				});
+		},
+
+		// the bundles of a locale other than the page's are loaded synchronously, by getLocalization
+
+		'dojo/number and dojo/date/locale in another locale': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						return [
+							require('dojo/number').format(1234.5, { locale: 'es' }),
+							require('dojo/date/locale').format(new Date(2026, 11, 26), {
+								selector: 'date',
+								formatLength: 'long',
+								locale: 'fr'
+							})
+						];
+					}, done);
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: [ '1.234,5', '26 d\u00e9cembre 2026' ] });
+				});
+		},
+
+		'dojo/i18n bundle formats': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						var i18n = require('dojo/i18n');
+						var values = [ 'amd', 'built', 'legacy' ].map(function (name) {
+							var bundle = i18n.getLocalization('tests/functional/support', name, 'en-us');
+							return [ bundle.text, bundle[1000], bundle.list ];
+						});
+						// a bundle that is not data is not read
+						values.push('text' in i18n.getLocalization('tests/functional/support', 'code', 'en-us'));
+						return values;
+					}, done);
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: [
+						[ 'define({ 1: "(a)" }); // b', 'number', [ '(c) d' ] ],
+						[ 'it\'s built', true, [ 'a', 'b\'s' ] ],
+						[ 'legacy', false, [] ],
+						false
+					] });
+				});
 		}
 	});
 });

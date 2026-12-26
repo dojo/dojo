@@ -6,6 +6,7 @@
 	<script>
 		var ready = 0;
 		var dojoConfig = {
+			locale: 'en-us',
 			async: true,
 			has: { 'csp-restrictions': true },
 			deps: [ 'dojo/_base/json', 'dojo/_base/xhr', 'dojo/rpc/JsonService', 'dojo/request/iframe', 'dojo/request/script' ],
@@ -19,6 +20,7 @@
 				ready = 1;
 			}
 		};
+		dojoConfig.deps.push('dojo/number', 'dojo/date/locale');
 
 		// Calls fn from a timer, as code that a WebDriver command runs directly may use eval despite
 		// the policy, and passes its value or the error it throws to done.

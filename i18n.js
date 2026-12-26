@@ -1,5 +1,5 @@
-define(["./_base/kernel", "require", "./has", "./_base/array", "./_base/config", "./_base/lang", "./has!host-browser?./_base/xhr", "./json", "module"],
-	function(dojo, require, has, array, config, lang, xhr, json, module){
+define(["./_base/kernel", "require", "./has", "./_base/array", "./_base/config", "./_base/lang", "./has!host-browser?./_base/xhr", "./json", "module", "./has!csp-restrictions?./json5"],
+	function(dojo, require, has, array, config, lang, xhr, json, module, json5){
 
 	// module:
 	//		dojo/i18n
@@ -478,7 +478,35 @@ define(["./_base/kernel", "require", "./has", "./_base/array", "./_base/config",
 		// this code path assumes the dojo loader and won't work with a standard AMD loader
 		var amdValue = {},
 			l10nCache = {},
-			evalBundle,
+
+			// With has("csp-restrictions") a bundle can't be evaluated, but it is just an object literal, alone or passed
+			// to define, so read that literal with dojo/json5. Same arguments and return value as the function made below.
+			// (json5 is missing if the flag was set while this module was loading.)
+			evalBundle = has("csp-restrictions") && json5 && function(bundle, checkForLegacyModules, mid, amdValue){
+				try{
+					// drop the comments and the parentheses, and rewrite what JSON5 doesn't have: numeric keys and, in built
+					// bundles, "a b".split(" "), !0, !1 and 1E3 for the key "1000"
+					bundle = bundle.replace(
+						/((["'])(?:\\[\s\S]|(?!\2)[^\\])*\2)(?:\.split\(("[^"\\]*"|'[^'\\]*')\))?|\/\/.*|\/\*[\s\S]*?\*\/|[()]|([\w$]+)(\s*:)?|![01]/g,
+						function(token, string, quote, separator, word, colon){
+							return separator ? json.stringify(json5.parse(string).split(json5.parse(separator))) :
+								colon ? '"' + (/^\d/.test(word) ? +word : word) + '"' + colon :
+								string || word ? token :
+								token == "!0" ? "true" :
+								token == "!1" ? "false" : "";
+						}
+					);
+					var match = /^\s*(define\s*(?:(?:"[^"]*"|'[^']*'|\[\s*\])\s*,\s*)*)?(\{[\s\S]*\})[\s;]*$/.exec(bundle);
+					bundle = json5.parse(match ? match[2] : bundle);
+				}catch(e){
+					return e;
+				}
+				if(match && match[1]){
+					amdValue.result = bundle;
+					return amdValue;
+				}
+				return bundle;
+			},
 
 			syncRequire = function(deps, callback, require){
 				var results = [];

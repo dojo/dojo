@@ -8,13 +8,14 @@
 		var dojoConfig = {
 			async: true,
 			has: { 'csp-restrictions': true },
-			deps: [ 'dojo/_base/json', 'dojo/_base/xhr', 'dojo/rpc/JsonService', 'dojo/request/iframe', 'dojo/request/script' ],
+			deps: [ 'dojo/_base/json', 'dojo/_base/xhr', 'dojo/dom-attr', 'dojo/dom-construct', 'dojo/rpc/JsonService', 'dojo/request/iframe', 'dojo/request/script' ],
 			callback: function () {
-				// A Content Security Policy without 'unsafe-eval' or 'unsafe-inline'. It is added once the
-				// modules have loaded, because the coverage instrumentation uses the Function constructor.
+				// A Content Security Policy without 'unsafe-eval' or 'unsafe-inline', for scripts and for
+				// styles. It is added once the modules have loaded, because the coverage instrumentation
+				// uses the Function constructor.
 				var meta = document.createElement('meta');
 				meta.httpEquiv = 'Content-Security-Policy';
-				meta.content = "script-src 'self'";
+				meta.content = "script-src 'self'; style-src 'self'";
 				document.getElementsByTagName('head')[0].appendChild(meta);
 				ready = 1;
 			}

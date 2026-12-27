@@ -10,10 +10,24 @@ define([
 
 	new Date("X"); // workaround for #11279, new Date("") == NaN
 
-	var myEval;
+	var myEval, evalAttribute;
 	if(has('csp-restrictions')) {
 		// JSON5 data attributes can be parsed without using eval; JS expressions will throw an error
 		myEval = json5.parse;
+
+		// An attribute like store="app.store" can also be the name of a global object or function
+		evalAttribute = function(text, attribute){
+			try{
+				return myEval(text);
+			}catch(e){
+				var value = dlang.getObject(dlang.trim(text));
+				if(typeof value == "object" || typeof value == "function"){
+					return value;
+				}
+				throw new Error(attribute + "='" + text + "' is neither JSON5 nor the name of a global object or function (" +
+					e.message + ")");
+			}
+		};
 	}
 	else {
 		myEval = function(text){
@@ -21,6 +35,7 @@ define([
 			/* jshint -W061 */
 			return eval("(" + text + ")");
 		};
+		evalAttribute = myEval;
 	}
 
 	// Widgets like BorderContainer add properties to _Widget via dojo.extend().
@@ -392,7 +407,7 @@ define([
 											value == "now" ? new Date() :	// current date
 											dates.fromISOString(value)) :
 									(pVal instanceof _Url) ? (dojo.baseUrl + value) :
-									myEval(value);
+									evalAttribute(value, name);
 							}
 							catch(error){
 								console.error(error);
@@ -829,6 +844,11 @@ define([
 			//		Attributes using can be mixed into the parameters used to instantiate the
 			//		Class by using a `data-dojo-props` attribute on the node being converted.
 			//		`data-dojo-props` should be a string attribute to be converted from JSON.
+			//
+			//		With `has("csp-restrictions")`, `data-dojo-props` has to be JSON5. To set a parameter to an
+			//		object or function of the page, use an attribute with its name, ex:
+			//		`store="app.store" onClick="app.save"`. The name is looked up in the global object, so it
+			//		can't be a variable declared with `let` or `const`.
 			//
 			//		Using `dojoType`:
 			//		Attributes are read from the original domNode and converted to appropriate

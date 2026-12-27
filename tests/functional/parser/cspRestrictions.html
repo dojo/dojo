@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>dojo/parser with csp-restrictions</title>
+	<script>
+		var ready = false;
+		var dojoConfig = {
+			async: true,
+			has: { 'csp-restrictions': true },
+			baseUrl: '.',
+			packages: [
+				{ name: 'dojo', location: '../../../' }
+			]
+		};
+		var app = {
+			store: { id: 'store' },
+			getLabel: function () { return 'label'; },
+			empty: null,
+			token: 'secret'
+		};
+		// a page with frames has properties like this
+		window['1'] = {};
+	</script>
+	<script src="../../../dojo.js"></script>
+	<script>
+		var Widget;
+
+		require([
+			'dojo/_base/declare',
+			'dojo/parser',
+			'dojo/domReady!'
+		], function (declare) {
+			Widget = declare(null, {
+				label: '',
+				labelFunc: null,
+				store: null,
+				onClick: function () {},
+				constructor: function (params) {
+					declare.safeMixin(this, params);
+				}
+			});
+
+			// A Content Security Policy without 'unsafe-eval'. It is added once the modules have loaded,
+			// because the coverage instrumentation uses the Function constructor.
+			var meta = document.createElement('meta');
+			meta.httpEquiv = 'Content-Security-Policy';
+			meta.content = "script-src 'self'";
+			document.getElementsByTagName('head')[0].appendChild(meta);
+			ready = true;
+		});
+
+		// Parses a widget with these attributes and another widget after it. Passes the first widget, the number
+		// of widgets and the logged errors to check, and what check returns to done.
+		function parseWidget(attributes, check, done) {
+			// from a timer, as code that a WebDriver command runs directly may use eval despite the policy
+			setTimeout(function () {
+				var node = document.createElement('div'),
+					consoleError = console.error,
+					errors = [];
+
+				node.innerHTML = '<div data-dojo-type="Widget" ' + attributes + '></div><div data-dojo-type="Widget"></div>';
+				console.error = function (error) {
+					errors.push(String(error));
+				};
+				try {
+					require('dojo/parser').parse(node).then(function (widgets) {
+						console.error = consoleError;
+						done(check(widgets[0], widgets.length, errors));
+					}, function (error) {
+						console.error = consoleError;
+						done({ rejected: String(error) });
+					});
+				}
+				catch (error) {
+					console.error = consoleError;
+					done({ thrown: String(error) });
+				}
+			});
+		}
+	</script>
+</head>
+<body>
+</body>
+</html>

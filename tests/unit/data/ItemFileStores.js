@@ -63,6 +63,24 @@ define([
 				}),
 				onError: def.reject
 			});
+		},
+
+		'hasAttribute/getValues ignore unowned __proto__/toString/constructor': function () {
+			var store = new ItemFileReadStore({
+				data: { identifier: 'id', items: [{ id: 1, source: 'foo' }] }
+			});
+			var def = this.async();
+			store.fetch({
+				onComplete: def.callback(function (items) {
+					['__proto__', 'toString', 'constructor'].forEach(function (attribute) {
+						assert.isFalse(store.hasAttribute(items[0], attribute), attribute);
+						assert.deepEqual(store.getValues(items[0], attribute), [], attribute);
+					});
+					assert.isTrue(store.hasAttribute(items[0], 'source'));
+					assert.deepEqual(store.getValues(items[0], 'source'), ['foo']);
+				}),
+				onError: def.reject
+			});
 		}
 	});
 });

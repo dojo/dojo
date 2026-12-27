@@ -40,6 +40,36 @@ define([
 				});
 		},
 
+		'dojo.fromJson skips a {}&& prefix': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						var json = require('dojo/_base/json');
+						return [
+							json.fromJson('{}&&{ "a": 1 }'),
+							json.fromJson('\n{} && [ 1, "{}&&" ]'),
+							json.fromJson('{}')
+						];
+					}, done);
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: [ { a: 1 }, [ 1, '{}&&' ], {} ] });
+				});
+		},
+
+		'dojo.fromJson rejects expressions after a {}&& prefix': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					runLater(function () {
+						return require('dojo/_base/json').fromJson('{}&&{x: 1 + 1}');
+					}, done);
+				})
+				.then(function (result) {
+					// about the expression, not about the prefix
+					assert.match(result.error, /^SyntaxError: .*'\+'/);
+				});
+		},
+
 		'dojo.fromJson rejects expressions': function () {
 			return this.get('remote')
 				.executeAsync(function (done) {
@@ -77,12 +107,36 @@ define([
 						var responseText = '\tblag\n/*{ "foo": "bar" }*/\n\r\t\r';
 						return [
 							handlers['json-comment-filtered']({ responseText: responseText }),
-							handlers['json-comment-optional']({ responseText: responseText })
+							handlers['json-comment-optional']({ responseText: responseText }),
+							handlers['json-comment-filtered']({ responseText: '/*{}&&{ "foo": "bar" }*/' }),
+							handlers['json-comment-optional']({ responseText: '{}&&{ "foo": "bar" }' })
 						];
 					}, done);
 				})
 				.then(function (result) {
-					assert.deepEqual(result, { value: [ { foo: 'bar' }, { foo: 'bar' } ] });
+					assert.deepEqual(result, { value: [ { foo: 'bar' }, { foo: 'bar' }, { foo: 'bar' }, { foo: 'bar' } ] });
+				});
+		},
+
+		'dojo/io/iframe JSON with a {}&& prefix': function () {
+			return this.get('remote')
+				.executeAsync(function (done) {
+					// from a timer, as in runLater
+					setTimeout(function () {
+						require('dojo/io/iframe').send({
+							url: require.toUrl('dojo/tests/functional/support/prefixedJson.html'),
+							method: 'GET',
+							handleAs: 'json',
+							timeout: 2000,
+							handle: function (response) {
+								done(response instanceof Error ?
+									{ error: response.name + ': ' + response.message } : { value: response });
+							}
+						});
+					});
+				})
+				.then(function (result) {
+					assert.deepEqual(result, { value: { foo: 'bar' } });
 				});
 		},
 
@@ -91,11 +145,14 @@ define([
 				.executeAsync(function (done) {
 					runLater(function () {
 						var JsonService = require('dojo/rpc/JsonService');
-						return new JsonService({ smdStr: '{objectName: "testClass", methods: []}' }).smd.objectName;
+						return [
+							new JsonService({ smdStr: '{objectName: "testClass", methods: []}' }).smd.objectName,
+							new JsonService({ smdStr: '{}&&{objectName: "testClass", methods: []}' }).smd.objectName
+						];
 					}, done);
 				})
 				.then(function (result) {
-					assert.deepEqual(result, { value: 'testClass' });
+					assert.deepEqual(result, { value: [ 'testClass', 'testClass' ] });
 				});
 		},
 

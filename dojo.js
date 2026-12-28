@@ -733,6 +733,10 @@
 
 				// sniff configuration on attribute in script element
 				if((src = (script.getAttribute("data-dojo-config") || script.getAttribute("djConfig")))){
+					if(has("csp-restrictions")){
+						// reading the attribute needs eval()
+						throw new Error("csp-restrictions: data-dojo-config is not supported, set dojoConfig in a script instead");
+					}
 					dojoSniffConfig = req.eval("({ " + src + " })", "data-dojo-config");
 
 					// remember an insertPointSibling

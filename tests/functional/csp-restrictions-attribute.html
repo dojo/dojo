@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>csp-restrictions tests: data-dojo-config</title>
+	<script>
+		var errorMessage = '';
+		window.onerror = function (message) {
+			errorMessage = message;
+		};
+		var dojoConfig = {
+			async: true,
+			has: { 'csp-restrictions': true }
+		};
+	</script>
+	<script src="../../dojo.js" data-dojo-config="waitSeconds: 5"></script>
+</head>
+<body>
+</body>
+</html>

@@ -85,6 +85,23 @@ define([
 				}));
 			},
 
+			'http error body is not parsed': function () {
+				var dfd = this.async();
+
+				request.get(getRequestUrl('fooBar', 'error'), {
+					handleAs: 'json'
+				}).then(
+					dfd.reject.bind(dfd),
+					function(err){
+						// handlers run synchronously after reject() if not
+						// returned from; give them a tick to (not) run
+						setTimeout(dfd.callback(function(){
+							assert.strictEqual(err.message, 'http response code 500');
+							assert.isUndefined(err.response.data);
+						}), 50);
+					});
+			},
+
 			'http error state throws': function () {
 				var dfd = this.async();
 

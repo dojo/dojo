@@ -520,7 +520,7 @@ define(["./kernel", "../has", "../sniff"], function(dojo, has){
 				//			r = function(){ return src.apply(this, arguments); };
 			}else{
 				// generic objects
-				r = src.constructor ? new src.constructor() : {};
+				r = typeof src.constructor === "function" && !Object.prototype.hasOwnProperty.call(src, "constructor") ? new src.constructor() : {};
 			}
 			return lang._mixin(r, src, lang.clone);
 		},

@@ -312,7 +312,7 @@ define([
 
 			// Try to fetch the route if it already exists.
 			// This works thanks to stringifying of regex
-			index = this._routeIndex[route];
+			index = Object.prototype.hasOwnProperty.call(this._routeIndex, route) ? this._routeIndex[route] : undefined;
 			exists = typeof index !== "undefined";
 			if(exists){
 				routeObj = routes[index];

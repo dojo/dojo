@@ -87,6 +87,15 @@ define([
 					router.destroy();
 				}
 			},
+			'constructor route is indexed and removable': function () {
+				handle = [];
+				handle.push(router.register('/keep', function () {}));
+				var ctor = router.register('constructor', function () {});
+				assert.strictEqual(router._routes.length, 2);
+				ctor.remove();
+				assert.strictEqual(router._routes.length, 1);
+			},
+
 			'before startup': function () {
 				handle = registerRoute('/foo');
 				hash('/foo');

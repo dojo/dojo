@@ -439,6 +439,11 @@ define([
 			assert.equal('3 payments averaging 13 USD per payment.', s1);
 		},
 
+		'.clone with constructor key': function () {
+			var cloned = lang.clone(JSON.parse('{"constructor":{}}'));
+			assert.deepEqual(cloned.constructor, {});
+		},
+
 		'.replace with regex': function () {
 			var s4 = lang.replace('Hello, ${0} ${2}!', ['Robert', 'X', 'Cringely'], /\$\{([^\}]+)\}/g);
 			assert.equal('Hello, Robert Cringely!', s4);

@@ -133,12 +133,12 @@ define(["./_base/kernel", "require", "./has", "./has!host-browser?./request"], f
 		}else{
 			//Allow cache values to be empty strings. If key property does
 			//not exist, fetch it.
-			if(!(key in theCache)){
+			if(!Object.prototype.hasOwnProperty.call(theCache, key)){
 				getText(key, true, function(text){
 					theCache[key]= text;
 				});
 			}
-			return sanitize ? strip(theCache[key]) : theCache[key];
+			return sanitize ? strip(theCache[key]) : (Object.prototype.hasOwnProperty.call(theCache, key) ? theCache[key] : undefined);
 		}
 	};
 

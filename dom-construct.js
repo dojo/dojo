@@ -120,7 +120,7 @@ define(["exports", "./_base/kernel", "./sniff", "./_base/window", "./dom", "./do
 			tag = match ? match[1].toLowerCase() : "",
 			master = masterNode[masterId],
 			wrap, i, fc, df;
-		if(match && tagWrap[tag]){
+		if(match && Object.prototype.hasOwnProperty.call(tagWrap, tag)){
 			wrap = tagWrap[tag];
 			master.innerHTML = trustedHTML(wrap.pre + frag + wrap.post);
 			for(i = wrap.length; i; --i){

@@ -364,6 +364,38 @@ define([
                         assert.equal(node.style[i], map[i]);
                     }
                 },
+                "form with a control named 'style'": function () {
+                    //arrange
+                    var form = domConstruct.toDom("<form><button name='style' type='button'>save</button></form>"),
+                        control = form.firstChild;
+
+                    container.appendChild(form);
+
+                    //act
+                    domStyle.set(form, "color", "red");
+
+                    //assert
+                    assert.include(form.getAttribute("style"), "color: red");
+                    assert.isFalse(control.hasAttribute("style"));
+                },
+                "form with a control named 'style' + map": function () {
+                    //arrange
+                    var form = domConstruct.toDom("<form><button name='style' type='button'>save</button></form>"),
+                        control = form.firstChild;
+
+                    container.appendChild(form);
+
+                    //act
+                    domStyle.set(form, {
+                        color: "red",
+                        outerHTML: "<img src='x' onerror='window.pwned=1'>"
+                    });
+
+                    //assert
+                    assert.include(form.getAttribute("style"), "color: red");
+                    assert.strictEqual(form.firstChild, control);
+                    assert.equal(form.getElementsByTagName("img").length, 0);
+                },
                 "node + aliases of float": function () {
                     //arrange
                     var styles =

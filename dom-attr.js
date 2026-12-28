@@ -126,6 +126,10 @@ define(["exports", "./sniff", "./_base/lang", "./dom", "./dom-style", "./dom-pro
 		//		the name of the attribute to set, or a hash of key-value pairs to set.
 		// value: String?
 		//		the value to set for the attribute, if the name is a string.
+		//		With has("csp-restrictions"), a string for "style" is set through node.style.cssText
+		//		and not as an attribute, so it also applies when the page's Content Security Policy
+		//		has a style-src without 'unsafe-inline'. Reading the attribute back then gives the text
+		//		as the browser writes it, without the declarations it does not know.
 		// returns:
 		//		the DOM node
 		//
@@ -164,6 +168,13 @@ define(["exports", "./sniff", "./_base/lang", "./dom", "./dom-style", "./dom-pro
 		}
 		if(forceProp || typeof value == "boolean" || lang.isFunction(value)){
 			return prop.set(node, name, value);
+		}
+		if(propName == "style" && has("csp-restrictions") && node.style && typeof node.style.cssText == "string"){
+			// A Content Security Policy without 'unsafe-inline' in style-src makes the browser ignore
+			// a style attribute that a script sets. It allows the same text through the CSS object model.
+			// (The cssText check is for a form with a control named "style": form.style is that control.)
+			node.style.cssText = value;
+			return node; // DomNode
 		}
 		// node's attribute
 		node.setAttribute(attrNames[lc] || name, value);

@@ -166,6 +166,8 @@ return {
 	//		not allow 'unsafe-eval': Dojo then avoids eval() and the Function constructor where
 	//		it can. For example, dojo.fromJson and data-dojo-props are parsed as JSON5, and
 	//		dojo.eval and string callbacks in dojo/_base/array throw.
+	//		With this flag, dojo.js stops with an error if it finds a data-dojo-config or djConfig
+	//		attribute, because reading it needs eval(). Set dojoConfig in a script instead.
 	//		With this flag, a style given as a string to dojo/dom-attr.set(), and so to
 	//		dojo/dom-construct.create() and NodeList.attr(), is set through node.style.cssText.
 	//		Under a policy whose style-src has no 'unsafe-inline' the browser ignores style

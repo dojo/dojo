@@ -231,4 +231,19 @@ define([
 				});
 		}
 	});
+
+	registerSuite({
+		name: 'csp-restrictions with data-dojo-config',
+
+		'dojo.js stops and says to use dojoConfig': function () {
+			return this.get('remote')
+				.get(require.toUrl('./csp-restrictions-attribute.html'))
+				.execute(function () {
+					return window.errorMessage;
+				})
+				.then(function (message) {
+					assert.match(message, /data-dojo-config is not supported, set dojoConfig/);
+				});
+		}
+	});
 });

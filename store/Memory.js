@@ -1,5 +1,5 @@
-define(["../_base/declare", "./util/QueryResults", "./util/SimpleQueryEngine" /*=====, "./api/Store" =====*/],
-function(declare, QueryResults, SimpleQueryEngine /*=====, Store =====*/){
+define(["../_base/declare", "../has", "./util/QueryResults", "./util/SimpleQueryEngine" /*=====, "./api/Store" =====*/],
+function(declare, has, QueryResults, SimpleQueryEngine /*=====, Store =====*/){
 
 // module:
 //		dojo/store/Memory
@@ -7,6 +7,8 @@ function(declare, QueryResults, SimpleQueryEngine /*=====, Store =====*/){
 // No base class, but for purposes of documentation, the base class is dojo/store/api/Store
 var base = null;
 /*===== base = Store; =====*/
+
+has.add("object-create", typeof Object.create == "function");
 
 return declare("dojo.store.Memory", base, {
 	// summary:
@@ -144,7 +146,7 @@ return declare("dojo.store.Memory", base, {
 		var data = this.data;
 		if(Object.hasOwnProperty.call(index, id)){
 			data.splice(index[id], 1);
-			this.index = Object.create(null); // null-prototype so "__proto__" ids are indexed
+			this.index = has("object-create") ? Object.create(null) : {}; // null-prototype so "__proto__" ids are indexed
 			this._rebuildIndex();
 			return true;
 		}
@@ -193,7 +195,7 @@ return declare("dojo.store.Memory", base, {
 		}else{
 			this.data = data;
 		}
-		this.index = Object.create(null); // null-prototype so "__proto__" ids are indexed
+		this.index = has("object-create") ? Object.create(null) : {}; // null-prototype so "__proto__" ids are indexed
 		this._rebuildIndex();
 	},
 	_rebuildIndex: function(startIndex){

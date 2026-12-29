@@ -20,6 +20,31 @@ define(["./sniff", "./dom", "./_base/window"], function(has, dom, win){
 	// by testing nodeType, ecause 'document' is the 'parentNode' of 'body'
 	// it is frequently sent to this function even
 	// though it is not Element.
+	// Resolve the intrinsic CSSStyleDeclaration. A form control named or
+	// identified as "style" shadows HTMLFormElement.style through named property
+	// resolution; treating that control as the style object would turn CSS
+	// property writes into arbitrary property assignments on the control.
+	function getStyleDeclaration(node){
+		var decl = node.style,
+			prototype,
+			descriptor;
+
+		if(decl && typeof decl.setProperty == "function"){
+			return decl;
+		}
+
+		if(Object.getPrototypeOf && Object.getOwnPropertyDescriptor){
+			for(prototype = Object.getPrototypeOf(node); prototype; prototype = Object.getPrototypeOf(prototype)){
+				descriptor = Object.getOwnPropertyDescriptor(prototype, "style");
+				if(descriptor && descriptor.get){
+					return descriptor.get.call(node);
+				}
+			}
+		}
+
+		return decl;
+	}
+
 	var getComputedStyle, style = {
 		// summary:
 		//		This module defines the core dojo DOM style API.
@@ -30,9 +55,12 @@ define(["./sniff", "./dom", "./_base/window"], function(has, dom, win){
 			if(node.nodeType == 1){
 				var dv = node.ownerDocument.defaultView;
 				s = dv.getComputedStyle(node, null);
-				if(!s && node.style){
-					node.style.display = "";
-					s = dv.getComputedStyle(node, null);
+				if(!s){
+					var nodeStyle = getStyleDeclaration(node);
+					if(nodeStyle){
+						nodeStyle.display = "";
+						s = dv.getComputedStyle(node, null);
+					}
 				}
 			}
 			return s || {};
@@ -106,7 +134,7 @@ define(["./sniff", "./dom", "./_base/window"], function(has, dom, win){
 			// style values can be floats, client code may
 			// want to round this value for integer pixels.
 			if(avalue.slice && avalue.slice(-2) == 'px'){ return parseFloat(avalue); }
-			var s = element.style, rs = element.runtimeStyle, cs = element.currentStyle,
+			var s = getStyleDeclaration(element), rs = element.runtimeStyle, cs = element.currentStyle,
 				sLeft = s.left, rsLeft = rs.left;
 			rs.left = cs.left;
 			try{
@@ -161,24 +189,25 @@ define(["./sniff", "./dom", "./_base/window"], function(has, dom, win){
 	var _setOpacity =
 		has("ie") < 9 || (has("ie") < 10 && has("quirks")) ? function(/*DomNode*/ node, /*Number*/ opacity){
 			if(opacity === ""){ opacity = 1; }
-			var ov = opacity * 100, fullyOpaque = opacity === 1;
+			var ov = opacity * 100, fullyOpaque = opacity === 1,
+				nodeStyle = getStyleDeclaration(node);
 
 			// on IE7 Alpha(Filter opacity=100) makes text look fuzzy so disable it altogether (bug #2661),
 			// but still update the opacity value so we can get a correct reading if it is read later:
 			// af(node, 1).Enabled = !fullyOpaque;
 
 			if(fullyOpaque){
-				node.style.zoom = "";
+				nodeStyle.zoom = "";
 				if(af(node)){
-					node.style.filter = node.style.filter.replace(
+					nodeStyle.filter = nodeStyle.filter.replace(
 						new RegExp("\\s*progid:" + astr + "\\([^\\)]+?\\)", "i"), "");
 				}
 			}else{
-				node.style.zoom = 1;
+				nodeStyle.zoom = 1;
 				if(af(node)){
 					af(node, 1).Opacity = ov;
 				}else{
-					node.style.filter += " progid:" + astr + "(Opacity=" + ov + ")";
+					nodeStyle.filter += " progid:" + astr + "(Opacity=" + ov + ")";
 				}
 				af(node, 1).Enabled = true;
 			}
@@ -193,7 +222,7 @@ define(["./sniff", "./dom", "./_base/window"], function(has, dom, win){
 			return opacity;
 		} :
 		function(node, opacity){
-			return node.style.opacity = opacity;
+			return getStyleDeclaration(node).opacity = opacity;
 		};
 
 	var _pixelNamesCache = {
@@ -255,13 +284,14 @@ define(["./sniff", "./dom", "./_base/window"], function(has, dom, win){
 		//	|		domStyle.get("thinger", "opacity"); // 1 by default
 		//	|	});
 
-		var n = dom.byId(node), l = arguments.length, op = (name == "opacity");
+		var n = dom.byId(node), l = arguments.length, op = (name == "opacity"), nodeStyle;
 		if(l == 2 && op){
 			return _getOpacity(n);
 		}
-		name = _floatAliases[name] ? "cssFloat" in n.style ? "cssFloat" : "styleFloat" : name;
+		nodeStyle = getStyleDeclaration(n);
+		name = _floatAliases[name] ? "cssFloat" in nodeStyle ? "cssFloat" : "styleFloat" : name;
 		var s = style.getComputedStyle(n);
-		return (l == 1) ? s : _toStyleValue(n, name, s[name] || n.style[name]); /* CSS2Properties||String||Number */
+		return (l == 1) ? s : _toStyleValue(n, name, s[name] || nodeStyle[name]); /* CSS2Properties||String||Number */
 	};
 
 	style.set = function setStyle(/*DOMNode|String*/ node, /*String|Object*/ name, /*String?*/ value){
@@ -319,10 +349,11 @@ define(["./sniff", "./dom", "./_base/window"], function(has, dom, win){
 		//	|		});
 		//	|	});
 
-		var n = dom.byId(node), l = arguments.length, op = (name == "opacity");
-		name = _floatAliases[name] ? "cssFloat" in n.style ? "cssFloat" : "styleFloat" : name;
+		var n = dom.byId(node), l = arguments.length, op = (name == "opacity"), nodeStyle;
+		nodeStyle = getStyleDeclaration(n);
+		name = _floatAliases[name] ? "cssFloat" in nodeStyle ? "cssFloat" : "styleFloat" : name;
 		if(l == 3){
-			return op ? _setOpacity(n, value) : n.style[name] = value; // Number
+			return op ? _setOpacity(n, value) : nodeStyle[name] = value; // Number
 		}
 		for(var x in name){
 			style.set(node, x, name[x]);

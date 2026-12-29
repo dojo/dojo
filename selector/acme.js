@@ -881,7 +881,7 @@ define([
 	var _getElementsFuncCache = {};
 
 	var getElementsFunc = function(query){
-		var retFunc = _getElementsFuncCache.hasOwnProperty(query.query) ? _getElementsFuncCache[query.query] : null;
+		var retFunc = Object.prototype.hasOwnProperty.call(_getElementsFuncCache, query.query) ? _getElementsFuncCache[query.query] : null;
 		// if we've got a cached dispatcher, just use that
 		if(retFunc){ return retFunc; }
 		// else, generate a new on
@@ -1187,13 +1187,13 @@ define([
 
 		if(qsaAvail){
 			// if we've got a cached variant and we think we can do it, run it!
-			var qsaCached = _queryFuncCacheQSA.hasOwnProperty(query) ? _queryFuncCacheQSA[query] : null;
+			var qsaCached = Object.prototype.hasOwnProperty.call(_queryFuncCacheQSA, query) ? _queryFuncCacheQSA[query] : null;
 			if(qsaCached && !forceDOM){ return qsaCached; }
 		}
 
 		// else if we've got a DOM cached variant, assume that we already know
 		// all we need to and use it
-		var domCached = _queryFuncCacheDOM.hasOwnProperty(query) ? _queryFuncCacheDOM[query] : null;
+		var domCached = Object.prototype.hasOwnProperty.call(_queryFuncCacheDOM, query) ? _queryFuncCacheDOM[query] : null;
 		if(domCached){ return domCached; }
 
 		// TODO:

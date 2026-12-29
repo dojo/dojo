@@ -131,11 +131,13 @@ define([
 									query("constructor").length,
 									query("toString").length,
 									query("toString").length,
+									query("hasOwnProperty").length,
+									query("hasOwnProperty").length,
 									query("h3").length
 								];
 							})
 							.then(function (result) {
-								assert.deepEqual(result, [0, 0, 0, 0, 0, 4]);
+								assert.deepEqual(result, [0, 0, 0, 0, 0, 0, 0, 4]);
 							});
 					},
 					"comma2": function () {

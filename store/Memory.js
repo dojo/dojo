@@ -144,7 +144,7 @@ return declare("dojo.store.Memory", base, {
 		var data = this.data;
 		if(Object.hasOwnProperty.call(index, id)){
 			data.splice(index[id], 1);
-			this.index = {};
+			this.index = Object.create(null); // null-prototype so "__proto__" ids are indexed
 			this._rebuildIndex();
 			return true;
 		}
@@ -193,7 +193,7 @@ return declare("dojo.store.Memory", base, {
 		}else{
 			this.data = data;
 		}
-		this.index = {};
+		this.index = Object.create(null); // null-prototype so "__proto__" ids are indexed
 		this._rebuildIndex();
 	},
 	_rebuildIndex: function(startIndex){

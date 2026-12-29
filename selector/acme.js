@@ -881,7 +881,7 @@ define([
 	var _getElementsFuncCache = {};
 
 	var getElementsFunc = function(query){
-		var retFunc = _getElementsFuncCache[query.query];
+		var retFunc = _getElementsFuncCache.hasOwnProperty(query.query) ? _getElementsFuncCache[query.query] : null;
 		// if we've got a cached dispatcher, just use that
 		if(retFunc){ return retFunc; }
 		// else, generate a new on
@@ -1061,7 +1061,10 @@ define([
 			}
 		}
 		// cache it and return
-		return _getElementsFuncCache[query.query] = retFunc;
+		if(query.query !== "__proto__"){
+			_getElementsFuncCache[query.query] = retFunc;
+		}
+		return retFunc;
 	};
 
 	var filterDown = function(root, queryParts){
@@ -1184,13 +1187,13 @@ define([
 
 		if(qsaAvail){
 			// if we've got a cached variant and we think we can do it, run it!
-			var qsaCached = _queryFuncCacheQSA[query];
+			var qsaCached = _queryFuncCacheQSA.hasOwnProperty(query) ? _queryFuncCacheQSA[query] : null;
 			if(qsaCached && !forceDOM){ return qsaCached; }
 		}
 
 		// else if we've got a DOM cached variant, assume that we already know
 		// all we need to and use it
-		var domCached = _queryFuncCacheDOM[query];
+		var domCached = _queryFuncCacheDOM.hasOwnProperty(query) ? _queryFuncCacheDOM[query] : null;
 		if(domCached){ return domCached; }
 
 		// TODO:
@@ -1239,7 +1242,7 @@ define([
 		if(useQSA){
 			var tq = (specials.indexOf(query.charAt(query.length-1)) >= 0) ?
 						(query + " *") : query;
-			return _queryFuncCacheQSA[query] = function(root){
+			var qsaFunc = function(root){
 				// the QSA system contains an egregious spec bug which
 				// limits us, effectively, to only running QSA queries over
 				// entire documents.  See:
@@ -1262,11 +1265,15 @@ define([
 				// else run the DOM branch on this query, ensuring that we
 				// default that way in the future
 				return getQueryFunc(query, true)(root);
-			};
-		}else{
+		};
+		if(query !== "__proto__"){
+			_queryFuncCacheQSA[query] = qsaFunc;
+		}
+		return qsaFunc;
+	}else{
 			// DOM branch
 			var parts = query.match(/([^\s,](?:"(?:\\.|[^"])+"|'(?:\\.|[^'])+'|[^,])*)/g);
-			return _queryFuncCacheDOM[query] = ((parts.length < 2) ?
+			var domFunc = ((parts.length < 2) ?
 				// if not a compound query (e.g., ".foo, .bar"), cache and return a dispatcher
 				getStepQueryFunc(query) :
 				// if it *is* a complex query, break it up into its
@@ -1280,9 +1287,13 @@ define([
 						ret = ret.concat(getStepQueryFunc(tp)(root));
 					}
 					return ret;
-				}
-			);
+			}
+		);
+		if(query !== "__proto__"){
+			_queryFuncCacheDOM[query] = domFunc;
 		}
+		return domFunc;
+	}
 	};
 
 	var _zipIdx = 0;

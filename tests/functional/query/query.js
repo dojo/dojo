@@ -122,6 +122,22 @@ define([
 								assert.equal(result, 2);
 							});
 					},
+					"Object.prototype member type selectors": function () {
+						return this.get("remote")
+							.execute(function () {
+								return [
+									query("__proto__").length,
+									query("__proto__").length,
+									query("constructor").length,
+									query("toString").length,
+									query("toString").length,
+									query("h3").length
+								];
+							})
+							.then(function (result) {
+								assert.deepEqual(result, [0, 0, 0, 0, 0, 4]);
+							});
+					},
 					"comma2": function () {
 						return this.get("remote")
 							.execute(function () {

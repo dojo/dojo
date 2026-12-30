@@ -236,7 +236,20 @@ define([
 				assert.isUndefined({}.polluted);
 			},
 
-			'IFRS style data': function () {
+			'__proto__ id is indexed': function () {
+			var anotherStore = new MemoryStore({
+				data: [ { id: '__proto__', name: 'shadow' } ]
+			});
+
+			assert.strictEqual(anotherStore.get('__proto__').name, 'shadow');
+			assert.throws(function () {
+				anotherStore.add({ id: '__proto__', name: 'duplicate' });
+			});
+			assert.ok(anotherStore.remove('__proto__'));
+			assert.isUndefined(anotherStore.get('__proto__'));
+		},
+
+		'IFRS style data': function () {
 				var anotherStore = new MemoryStore({
 					data: {
 						items: [

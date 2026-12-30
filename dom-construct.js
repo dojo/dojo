@@ -143,6 +143,30 @@ define(["exports", "./_base/kernel", "./sniff", "./_base/window", "./dom", "./do
 		return df; // DocumentFragment
 	};
 
+	exports.parseHtml = function parseHtml(/*String*/ html){
+		// summary:
+		//		Parses HTML in a separate document and returns a DIV that contains the result.
+		// description:
+		//		Use this to read or filter HTML that isn't trusted.  The document has no window, so the
+		//		browser doesn't load images or run event handlers of the HTML.  In the page's document
+		//		(for example with toDom()) it would do both, even for nodes that are never added to the page.
+		//
+		//		The result is not sanitized: event handlers can run once its nodes are added to the page.
+		// html:
+		//		the HTML to parse
+		// example:
+		//		Get the text of some HTML:
+		//	|	require(["dojo/dom-construct"], function(domConstruct){
+		//	|		var text = domConstruct.parseHtml("<p>Hello <b>world</b></p>").textContent;
+		//	|	});
+
+		var impl = win.doc.implementation,
+			doc = impl && impl.createHTMLDocument ? impl.createHTMLDocument("") : win.doc, // IE8 doesn't have it
+			div = doc.createElement("div");
+		div.innerHTML = trustedHTML(html);
+		return div; // DOMNode
+	};
+
 	exports.place = function place(node, refNode, position){
 		// summary:
 		//		Attempt to insert node into the DOM, choosing from various positioning options.

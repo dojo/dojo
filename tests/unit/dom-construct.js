@@ -202,6 +202,41 @@ define([
                 },
             };
         })(),
+        "parseHtml": {
+            "returns a div with the parsed nodes": function () {
+                var result = domConstruct.parseHtml("text<b>bold</b><p title='a'>para</p>");
+
+                assert.equal(result.nodeName.toLowerCase(), "div");
+                assert.equal(result.childNodes.length, 3);
+                assert.equal(result.getElementsByTagName("b")[0].innerHTML, "bold");
+                assert.equal(result.getElementsByTagName("p")[0].title, "a");
+            },
+            "returns a new div each time": function () {
+                var first = domConstruct.parseHtml("<i>1</i>"),
+                    second = domConstruct.parseHtml("");
+
+                assert.isTrue(first !== second);
+                assert.equal(first.childNodes.length, 1);
+                assert.equal(second.childNodes.length, 0);
+            },
+            "doesn't run event handlers": function () {
+                if (!document.implementation || !document.implementation.createHTMLDocument) {
+                    this.skip("createHTMLDocument is not supported");
+                }
+                var name = "parseHtmlHandlerRan";
+                window[name] = false;
+
+                var result = domConstruct.parseHtml("<img src='data:,' onerror='window." + name + " = true'>");
+
+                assert.equal(result.getElementsByTagName("img").length, 1);
+                // give the browser time to load the image and run its handler
+                setTimeout(this.async().callback(function () {
+                    var ran = window[name];
+                    window[name] = undefined;
+                    assert.equal(ran, false);
+                }), 300);
+            }
+        },
         "place": (function () {
             return {
                 "when first arg is rawHTML, then it is converted to DOM and placed": function () {

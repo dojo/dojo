@@ -1889,9 +1889,10 @@
 			}
 
 			if(has("dojo-amd-factory-scan") && args[1]===defaultDeps){
+				// skip member calls like foo.require("bar"), but not spread syntax like [...require("bar")]
 				args[2].toString()
 					.replace(/(\/\*([\s\S]*?)\*\/|\/\/(.*)$)/mg, "")
-					.replace(/require\(["']([\w\!\-_\.\/]+)["']\)/g, function(match, dep){
+					.replace(/(?:\.{3}|[^.])require\(["']([\w\!\-_\.\/]+)["']\)/g, function(match, dep){
 					args[1].push(dep);
 				});
 			}

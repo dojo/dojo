@@ -70,8 +70,19 @@ define(["./_base/kernel", "require", "./has", "./_base/array", "./_base/config",
 
 		cache = {},
 
-		getBundleName = function(moduleName, bundleName, locale){
+		getLocale = function(locale){
+			// summary:
+			//		Returns the given locale in lower case, or dojo.locale if there is none.
+			// description:
+			//		The locale becomes part of module ids, so only letters, digits, "-" and "_" are accepted. It is cut
+			//		off at any other character, such as "/" or "?". If nothing is left it's "und", the language tag for
+			//		"undetermined", which gets the root bundle, like any locale without translations.
 			locale = locale ? locale.toLowerCase() : dojo.locale;
+			return locale && (/^[\w\-]+/.exec(locale) || ["und"])[0];
+		},
+
+		getBundleName = function(moduleName, bundleName, locale){
+			locale = getLocale(locale);
 			moduleName = moduleName.replace(/\./g, "/");
 			bundleName = bundleName.replace(/\./g, "/");
 			return (/root/i.test(locale)) ?
@@ -247,7 +258,7 @@ define(["./_base/kernel", "require", "./has", "./_base/array", "./_base/config",
 				bundleName = match[5] || match[4],
 				bundlePathAndName = bundlePath + bundleName,
 				localeSpecified = (match[5] && match[4]),
-				targetLocale =	localeSpecified || dojo.locale || "",
+				targetLocale =	localeSpecified || getLocale() || "",
 				loadTarget = bundlePathAndName + "/" + targetLocale,
 				loadList = localeSpecified ? [targetLocale] : getLocalesToLoad(targetLocale),
 				remaining = loadList.length,
@@ -302,7 +313,7 @@ define(["./_base/kernel", "require", "./has", "./_base/array", "./_base/config",
 
 	if(has("dojo-preload-i18n-Api") || has("dojo-v1x-i18n-Api")){
 		var normalizeLocale = thisModule.normalizeLocale = function(locale){
-				var result = locale ? locale.toLowerCase() : dojo.locale;
+				var result = getLocale(locale);
 				return result == "root" ? "ROOT" : result;
 			},
 

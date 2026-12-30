@@ -3,10 +3,11 @@ define([
 	'intern!object',
 	'intern/chai!assert',
 	'../../i18n',
+	'../../_base/kernel',
 	'dojo/_base/array',
 	'dojo/Deferred',
 	'dojo/_base/lang'
-], function (require, registerSuite, assert, i18n, array, Deferred, lang) {
+], function (require, registerSuite, assert, i18n, kernel, array, Deferred, lang) {
 	var bundlePath = require.toAbsMid('./support/i18n');
 
 	function localePluginTest(locale, expected) {
@@ -52,6 +53,9 @@ define([
 			['3rd level variant which overrides its parent', 'en-us-new_york', 'Hello'],
 			['Locale which overrides its grandparent', 'en-us-new_york-brooklyn', 'Yo'],
 			['Locale which does not have any translation available', 'xx', 'Hello'],
+			['Locale is cut off at a character that locales do not have', 'de-DE,de;q=0.9', 'Hallo'],
+			['Locale cannot name a module in another folder', '../../i18n/nls/de', 'Hello'],
+			['Locale cannot leave its folder', 'xx/../../../i18n/nls/de', 'Hello'],
 			['A double-byte string should be read in as UTF-8 and treated as unicode', 'zh-cn', '\u4f60\u597d']
 		];
 
@@ -76,8 +80,26 @@ define([
 					l10n.hello = 'test';
 					l10n = i18n.getLocalization(bundlePath, 'salutations', 'en');
 					assert.equal(l10n.hello, 'test');
+				},
+				'dojo.locale cannot name a module in another folder': function () {
+					var locale = kernel.locale;
+					kernel.locale = '../../i18n/nls/de';
+					try {
+						getLocalizationTest(undefined, 'Hello')();
+					}
+					finally {
+						kernel.locale = locale;
+					}
 				}
-			})
+			}),
+
+			'.normalizeLocale': function () {
+				assert.equal(i18n.normalizeLocale('en-US'), 'en-us');
+				assert.equal(i18n.normalizeLocale('en-us-new_york'), 'en-us-new_york');
+				assert.equal(i18n.normalizeLocale('root'), 'ROOT');
+				assert.equal(i18n.normalizeLocale('de/x'), 'de');
+				assert.equal(i18n.normalizeLocale('../x'), 'und');
+			}
 		};
 	});
 });

@@ -245,7 +245,8 @@ define(["./kernel", "../has", "require", "module", "../json", "./lang", "./array
 								}
 
 								// figure out if the bundle is xdomain; if so, add it to the i18nDepsSet
-								locale = (locale || dojo.locale).toLowerCase();
+								// the locale can only have the characters that dojo/i18n accepts
+								locale = (/^[\w\-]+/.exec(locale || dojo.locale) || ["und"])[0].toLowerCase();
 								moduleName = slashName(moduleName) + "/nls/" + (/root/i.test(locale) ? "" : locale + "/") + slashName(bundleName);
 								if(getModule(moduleName, callingModule).isXd){
 									// don't have to map since that will occur when the dependency is resolved

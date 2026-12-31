@@ -617,7 +617,10 @@ function _buildDateTimeRE(tokens, bundle, options, pattern){
 }
 
 var _customFormats = [];
-var _cachedGregorianBundles = {};
+// Null-prototype cache where supported (not IE8), so locale names cannot
+// resolve inherited members. The own-property check in _getGregorianBundle
+// keeps the plain-object fallback safe too.
+var _cachedGregorianBundles = typeof Object.create == "function" ? Object.create(null) : {};
 exports.addCustomFormats = function(/*String*/ packageName, /*String*/ bundleName){
 	// summary:
 	//		Add a reference to a bundle containing localized custom formats to be
@@ -631,11 +634,11 @@ exports.addCustomFormats = function(/*String*/ packageName, /*String*/ bundleNam
 	//		The resources must be loaded by dojo.requireLocalization() prior to use
 
 	_customFormats.push({pkg:packageName,name:bundleName});
-	_cachedGregorianBundles = {};
+	_cachedGregorianBundles = typeof Object.create == "function" ? Object.create(null) : {};
 };
 
 exports._getGregorianBundle = function(/*String*/ locale){
-	if(_cachedGregorianBundles[locale]){
+	if(Object.prototype.hasOwnProperty.call(_cachedGregorianBundles, locale)){
 		return _cachedGregorianBundles[locale];
 	}
 	var gregorian = {};

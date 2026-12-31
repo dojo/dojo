@@ -70,7 +70,8 @@ return function(query, options){
 			break;
 		case "string":
 			// named query
-			if(!this[query]){
+			// Only an own property is a named filter; inherited members and store methods are not.
+			if(!this || !Object.prototype.hasOwnProperty.call(this, query) || typeof this[query] != "function"){
 				throw new Error("No filter function " + query + " was found in store");
 			}
 			query = this[query];

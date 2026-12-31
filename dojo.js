@@ -159,7 +159,8 @@
 		element = doc && doc.createElement("DiV"),
 
 		has = req.has = function(name){
-			return isFunction(hasCache[name]) ? (hasCache[name] = hasCache[name](global, doc, element)) : hasCache[name];
+			var value = Object.prototype.hasOwnProperty.call(hasCache, name) ? hasCache[name] : undefined;
+			return isFunction(value) ? (hasCache[name] = value(global, doc, element)) : value;
 		},
 
 		hasCache = has.cache = defaultConfig.hasCache;

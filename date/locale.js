@@ -617,7 +617,7 @@ function _buildDateTimeRE(tokens, bundle, options, pattern){
 }
 
 var _customFormats = [];
-var _cachedGregorianBundles = {};
+var _cachedGregorianBundles = Object.create(null); // no prototype, so locale names cannot resolve inherited members
 exports.addCustomFormats = function(/*String*/ packageName, /*String*/ bundleName){
 	// summary:
 	//		Add a reference to a bundle containing localized custom formats to be
@@ -631,7 +631,7 @@ exports.addCustomFormats = function(/*String*/ packageName, /*String*/ bundleNam
 	//		The resources must be loaded by dojo.requireLocalization() prior to use
 
 	_customFormats.push({pkg:packageName,name:bundleName});
-	_cachedGregorianBundles = {};
+	_cachedGregorianBundles = Object.create(null);
 };
 
 exports._getGregorianBundle = function(/*String*/ locale){

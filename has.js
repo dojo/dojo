@@ -41,7 +41,8 @@ define(["./global", "require", "module"], function(global, require, module){
 			//		Returns the value of the feature named by name. The feature must have been
 			//		previously added to the cache by has.add.
 
-			return typeof cache[name] == "function" ? (cache[name] = cache[name](global, doc, element)) : cache[name]; // Boolean
+			var value = Object.prototype.hasOwnProperty.call(cache, name) ? cache[name] : undefined;
+			return typeof value == "function" ? (cache[name] = value(global, doc, element)) : value; // Boolean
 		};
 
 		has.cache = cache;
@@ -81,7 +82,7 @@ define(["./global", "require", "module"], function(global, require, module){
 			//	|		return false; // fake test, byid-when-form-has-name-matching-an-id is slightly longer
 			//	|	});
 
-			(typeof cache[name]=="undefined" || force) && (cache[name]= test);
+			name !== "__proto__" && (typeof cache[name]=="undefined" || force) && (cache[name]= test);
 			return now && has(name);
 		};
 

@@ -83,7 +83,8 @@ define([
 	};
 
 	function handle(response){
-		var handler = handlers[response.options.handleAs];
+		var name = response.options.handleAs;
+		var handler = Object.prototype.hasOwnProperty.call(handlers, name) ? handlers[name] : null;
 
 		response.data = handler ? handler(response) : (response.data || response.text);
 
@@ -91,7 +92,9 @@ define([
 	}
 
 	handle.register = function(name, handler){
-		handlers[name] = handler;
+		if(name !== "__proto__"){
+			handlers[name] = handler;
+		}
 	};
 
 	return handle;

@@ -243,7 +243,11 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 						if(!item["backupRefs_" + this._reverseRefMap]){
 							item["backupRefs_" + this._reverseRefMap] = [];
 						}
-						item["backupRefs_" + this._reverseRefMap].push({id: this.getIdentity(value), attr: attribute});
+						item["backupRefs_" + this._reverseRefMap].push({
+							id: this.getIdentity(value),
+							num: value[this._itemNumPropName],
+							attr: attribute
+						});
 						this._removeReferenceFromMap(value, item, attribute);
 					}
 				}, this);
@@ -287,7 +291,7 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 		if(this._itemsByIdentity){
 			delete this._itemsByIdentity[identity];
 		}
-		this._pending._deletedItems[identity] = item;
+		this._setPending(this._pending._deletedItems, identity, item);
 
 		//Remove from the toplevel items, if necessary...
 		if(item[this._rootItemPropName]){
@@ -341,7 +345,7 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 		var oldValueOrValues = this._getValueOrValues(item, attribute);
 
 		var identity = this.getIdentity(item);
-		if(!this._pending._modifiedItems[identity]){
+		if(!Object.prototype.hasOwnProperty.call(this._pending._modifiedItems, identity)){
 			// Before we actually change the item, we make a copy of it to
 			// record the original state, so that we'll be able to revert if
 			// the revert method gets called.  If the item has already been
@@ -364,7 +368,7 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 				}
 			}
 			// Now mark the item as dirty, and save the copy of the original state
-			this._pending._modifiedItems[identity] = copyOfItemState;
+			this._setPending(this._pending._modifiedItems, identity, copyOfItemState);
 		}
 
 		// Okay, now we can actually change this attribute on the item
@@ -659,6 +663,25 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 		return jsonUtil.toJson(serializableStructure, prettyPrint);
 	},
 
+	_setPending: function(/* Object */ map, /* String|Number */ identity, /* Object */ value){
+		// summary:
+		//		Adds an entry to one of the maps in this._pending.
+		// description:
+		//		Assigning to "__proto__" would replace the prototype of the map, and a for-in
+		//		loop over the map, as in revert() or in a _saveCustom() function, would then
+		//		treat the attributes of the item as identities of other items.
+		if(String(identity) === "__proto__"){
+			Object.defineProperty(map, identity, {
+				value: value,
+				configurable: true,
+				enumerable: true,
+				writable: true
+			});
+		}else{
+			map[identity] = value;
+		}
+	},
+
 	_isEmpty: function(something){
 		// summary:
 		//		Function to determine if an array or object has no properties or values.
@@ -733,12 +756,9 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 		for(identity in this._pending._modifiedItems){
 			// find the original item and the modified item that replaced it
 			var copyOfItemState = this._pending._modifiedItems[identity];
-			var modifiedItem = null;
-			if(this._itemsByIdentity){
-				modifiedItem = this._itemsByIdentity[identity];
-			}else{
-				modifiedItem = this._arrayOfAllItems[identity];
-			}
+			// Look the item up by its number: an item with the identity "__proto__" isn't in
+			// _itemsByIdentity, and reading that key would return Object.prototype instead
+			var modifiedItem = this._arrayOfAllItems[copyOfItemState[this._itemNumPropName]];
 
 			// Restore the original item into a full-fledged item again, we want to try to
 			// keep the same object instance as if we don't it, causes bugs like #9022.
@@ -760,7 +780,8 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 				delete deletedItem["backup_" + this._reverseRefMap];
 			}
 			this._arrayOfAllItems[index] = deletedItem;
-			if(this._itemsByIdentity){
+			// "__proto__" is never indexed, see ItemFileReadStore._getItemsFromLoadedData()
+			if(this._itemsByIdentity && identity !== "__proto__"){
 				this._itemsByIdentity[identity] = deletedItem;
 			}
 			if(deletedItem[this._rootItemPropName]){
@@ -773,13 +794,8 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 			deletedItem = this._pending._deletedItems[identity];
 			if(deletedItem["backupRefs_" + this._reverseRefMap]){
 				arrayUtil.forEach(deletedItem["backupRefs_" + this._reverseRefMap], function(reference){
-					var refItem;
-					if(this._itemsByIdentity){
-						refItem = this._itemsByIdentity[reference.id];
-					}else{
-						refItem = this._arrayOfAllItems[reference.id];
-					}
-					this._addReferenceToMap(refItem, deletedItem, reference.attr);
+					// by number, for the same reason as above
+					this._addReferenceToMap(this._arrayOfAllItems[reference.num], deletedItem, reference.attr);
 				}, this);
 				delete deletedItem["backupRefs_" + this._reverseRefMap];
 			}
@@ -813,9 +829,10 @@ return declare("dojo.data.ItemFileWriteStore", ItemFileReadStore, {
 		if(item){
 			// return true if the item is dirty
 			var identity = this.getIdentity(item);
-			return new Boolean(this._pending._newItems[identity] ||
-				this._pending._modifiedItems[identity] ||
-				this._pending._deletedItems[identity]).valueOf(); // boolean
+			var hasOwn = Object.prototype.hasOwnProperty;
+			return hasOwn.call(this._pending._newItems, identity) ||
+				hasOwn.call(this._pending._modifiedItems, identity) ||
+				hasOwn.call(this._pending._deletedItems, identity); // boolean
 		}else{
 			// return true if the store is dirty -- which means return true
 			// if there are any new items, dirty items, or modified items

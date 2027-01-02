@@ -81,6 +81,83 @@ define([
 				}),
 				onError: def.reject
 			});
+		},
+
+		'an item with the identity __proto__ can be deleted, changed and restored': function () {
+			// attributes named like the identities of other items
+			function createStore(id) {
+				return new ItemFileWriteStore({
+					data: {
+						identifier: 'id',
+						items: [{ id: '1', name: 'one' }, { id: '2', name: 'two' },
+							{ id: id, name: 'crafted', 1: 'a', 2: 'b' }]
+					}
+				});
+			}
+			function getItem(store, id) {
+				var found;
+				store.fetch({
+					query: { id: id },
+					onItem: function (item) {
+						found = item;
+					}
+				});
+				return found;
+			}
+			function keys(map) {
+				var result = [];
+				for (var key in map) {
+					result.push(key);
+				}
+				return result;
+			}
+
+			['__proto__', 'constructor', 'plain'].forEach(function (id) {
+				var store = createStore(id);
+
+				store.deleteItem(getItem(store, id));
+				assert.deepEqual(keys(store._pending._deletedItems), [id], id);
+				assert.isFalse(store.isDirty(getItem(store, '1')), id);
+				store.revert();
+				assert.isFalse(store.isDirty(), id);
+				assert.strictEqual(store.getValue(getItem(store, id), 'name'), 'crafted', id);
+				assert.strictEqual(store.getValue(getItem(store, '1'), 'name'), 'one', id);
+
+				var item = getItem(store, id);
+				assert.isFalse(store.isDirty(item), id);
+				store.setValue(item, 'name', 'changed');
+				assert.isTrue(store.isDirty(item), id);
+				assert.deepEqual(keys(store._pending._modifiedItems), [id], id);
+				store.revert();
+				assert.strictEqual(getItem(store, id), item, id);
+				assert.strictEqual(store.getValue(item, 'name'), 'crafted', id);
+				assert.deepEqual(keys({}), [], id);
+			});
+		},
+
+		'reverting a deletion does not write to Object.prototype': function () {
+			var store = new ItemFileWriteStore({
+				data: {
+					identifier: 'id',
+					items: [{ id: 'parent', child: { id: '__proto__', name: 'child' } }]
+				}
+			});
+			var parent;
+			store.fetch({
+				query: { id: 'parent' },
+				onItem: function (item) {
+					parent = item;
+				}
+			});
+			var added = [];
+			store.deleteItem(parent);
+			store.revert();
+			for (var key in {}) {
+				added.push(key);
+				delete Object.prototype[key];
+			}
+			assert.deepEqual(added, []);
+			assert.deepEqual(store.getValue(parent, 'child')[store._reverseRefMap], { parent: { child: true } });
 		}
 	});
 });
